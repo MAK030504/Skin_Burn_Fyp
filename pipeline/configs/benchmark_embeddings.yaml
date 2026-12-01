@@ -22,7 +22,7 @@ backbones:
   resnet18:        {kind: torchvision, arch: resnet18}
   efficientnet_b0: {kind: torchvision, arch: efficientnet_b0}
   dinov2_vits14:   {kind: timm, arch: vit_small_patch14_dinov2.lvd142m}
-  clip_vitb32:     {kind: open_clip, arch: ViT-B-32, pretrained: openai}
+  clip_vitb32:     {kind: open_clip, arch: ViT-B-32-quickgelu, pretrained: openai}   # OpenAI weights need QuickGELU
   biomedclip:      {kind: open_clip, arch: "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"}
 
 heads:
