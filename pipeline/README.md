@@ -90,8 +90,18 @@ It needs `datasets/bip_us/extracted/Burns_BIP_US_database/` with `README.pdf`, `
 | `metrics.json` | Test metrics per feature set, majority baseline, chosen hyperparameters, paper reference |
 | `predictions.csv` | Test prediction per image for each feature set |
 | `cv_results.csv` | Cross-validation score for every hyperparameter combination |
-
-The config also lists `hog_variants`. Each is combined with the colour features and ranked by cross-validation on the training images only; the winner is scored on test once and reported as a separate follow-up result (`hog_sweep` in `metrics.json`).
 | `train.log`, `config.snapshot.yaml` | Log and config copy |
 
+The config also lists `hog_variants`. Each is combined with the colour features and ranked by cross-validation on the training images only; the winner is scored on test once and reported as a separate follow-up result (`hog_sweep` in `metrics.json`).
+
 Results and the deviations from the paper are in [`Documenations/results/baseline_yadav_bip_us.md`](../Documenations/results/baseline_yadav_bip_us.md). This is a binary graft task on a different dataset; do not put it in the same headline as the last-databurn degree result.
+
+## Benchmark: frozen embeddings (issue #49)
+
+ResNet-18, EfficientNet-B0, DINOv2-S, CLIP ViT-B/32, and BiomedCLIP as fixed feature extractors with logistic-regression and SVM heads, plus zero-shot prompts for the CLIP models, on BIP_US and last-databurn. Best run on the GPU machine; embeddings are cached under `runs/benchmark/embeddings/cache/`.
+
+```powershell
+python pipeline/baselines/embed_benchmark.py --config pipeline/configs/benchmark_embeddings.yaml
+```
+
+`--only resnet18 dinov2_vits14` limits the backbones. Outputs: `metrics.json` (ranking, the model picked by the selection rule, McNemar test), `results.csv`, and test predictions per benchmark. Results: [`Documenations/results/benchmark_embeddings.md`](../Documenations/results/benchmark_embeddings.md).
