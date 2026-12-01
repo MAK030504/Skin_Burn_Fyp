@@ -31,11 +31,14 @@ _LINE = re.compile(r"^(\d{1,3})\s+(superficial dermal|deep dermal|full-thickness
 
 def parse_readme_labels(readme_pdf: Path) -> dict[int, str]:
     """Return {photo_id: depth} parsed from the BIP_US README.pdf."""
-    import fitz  # PyMuPDF
+    try:
+        import pymupdf
+    except ImportError:  # PyMuPDF older than 1.24 only exposes the fitz name
+        import fitz as pymupdf
 
     if not readme_pdf.is_file():
         raise SystemExit(f"BIP_US README.pdf not found: {readme_pdf}")
-    with fitz.open(readme_pdf) as document:
+    with pymupdf.open(readme_pdf) as document:
         text = "\n".join(page.get_text() for page in document)
 
     labels: dict[int, str] = {}
