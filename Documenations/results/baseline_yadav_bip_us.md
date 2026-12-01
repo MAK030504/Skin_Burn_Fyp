@@ -75,7 +75,43 @@ The paper (MATLAB R2016a) does not give these details, so each is our choice:
 | SVM kernel, C, γ | Grid search on the training images (linear and RBF) |
 | No burn segmentation described | Whole image |
 
-The most likely reason for the gap is the HoG configuration and how it is weighted against colour. A smaller HoG summary chosen by training-set cross-validation is a reasonable next experiment; tuning it against these 74 test images would not be.
+The most likely reason for the gap is the HoG configuration and how it is weighted against colour. The follow-up below tests that.
+
+## Follow-up: HoG size chosen by training cross-validation
+
+Four HoG settings, each concatenated with the 16 colour features, were ranked by repeated CV on the 20 training images. The test set was not used for the choice. Only the winner was scored on test, once. Selection rule (in the config before the run): highest CV accuracy, ties to fewer dimensions.
+
+| HoG variant (on 128×128 L\*) | Dims with colour | CV acc. on train (sd) | Selected SVM |
+|---|---:|---:|---|
+| One global orientation histogram (9) | 25 | 0.860 (0.143) | linear, C=0.1 |
+| **2×2 cells, 64 px (36)** | **52** | **0.875** (0.152) | linear, C=0.1 |
+| 4×4 cells, 32 px, no overlap (144) | 160 | 0.655 (0.217) | linear, C=0.1 |
+| 4×4 cells, 2×2 blocks (324), the primary run | 340 | 0.630 (0.189) | linear, C=0.1 |
+
+Test result for the selected variant, colour + 2×2-cell HoG:
+
+| | Value |
+|---|---|
+| **Test accuracy** | **0.8243 (61/74)**, 95% CI 0.722–0.894 |
+| Macro-F1 | 0.824 |
+| Sensitivity (graft) | 0.805 (33/41) |
+| Specificity (non-graft) | 0.848 (28/33) |
+| Train accuracy | 1.000 |
+
+| | pred non-graft | pred graft |
+|---|---:|---:|
+| non-graft | 28 | 5 |
+| graft | 8 | 33 |
+
+Errors by depth: superficial dermal 5 of 33, deep dermal 4 of 27, full thickness 4 of 14.
+
+What this shows:
+
+- **The paper's reported accuracy is reproduced** (61/74, the same count) once HoG is a short summary rather than a 324-value vector. The setting was chosen without the test set.
+- **The gap in the primary run came from HoG dimensionality, not from the method.** CV accuracy falls as HoG grows (0.86–0.875 at 25–52 dims, 0.63–0.66 at 160–340 dims), and the test results follow the same order.
+- **Errors are more balanced than colour-only.** Specificity rises from 0.70 to 0.85; sensitivity drops from 0.85 to 0.80. Four full-thickness burns are now called non-graft, which is the more dangerous error and should be stated in the viva.
+- **Treat the exact match with care.** The CV standard deviations are about 0.15 and the test interval spans 72–89%, so matching 61/74 exactly is partly luck. The claim is "consistent with the paper", not "identical method".
+- **The primary result stays 62.2%.** It was fixed before the run with the first HoG guess. This follow-up is a second, separately declared experiment, and both numbers are reported.
 
 ## Limitations
 
@@ -94,3 +130,4 @@ These are different tasks. Do not quote them as one headline number.
 | ResNet-18 ([note](classify_last_databurn.md)) | Kaggle last-databurn, folder labels | first / second / third degree | 182 | 0.632 | 0.616 |
 | Yadav-style SVM, paper's features (this note) | BIP_US, clinical labels | graft vs non-graft | 74 | 0.622 | 0.577 |
 | Yadav-style SVM, colour only (this note) | BIP_US, clinical labels | graft vs non-graft | 74 | 0.784 | 0.778 |
+| Yadav-style SVM, colour + 2×2 HoG, chosen by training CV (this note) | BIP_US, clinical labels | graft vs non-graft | 74 | 0.824 | 0.824 |
