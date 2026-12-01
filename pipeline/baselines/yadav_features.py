@@ -71,4 +71,7 @@ def hog_features(lab: np.ndarray, hog_cfg: dict) -> np.ndarray:
 def extract(path: str, cfg: dict) -> dict[str, np.ndarray]:
     """Return each feature group for one image so groups can be combined or ablated."""
     lab = rgb2lab(load_rgb(path, int(cfg["image"]["size"])))
-    return {"color": color_features(lab), "hog": hog_features(lab, cfg["features"]["hog"])}
+    groups = {"color": color_features(lab), "hog": hog_features(lab, cfg["features"]["hog"])}
+    for name, hog_cfg in cfg["features"].get("hog_variants", {}).items():
+        groups[f"hog_{name}"] = hog_features(lab, hog_cfg)
+    return groups

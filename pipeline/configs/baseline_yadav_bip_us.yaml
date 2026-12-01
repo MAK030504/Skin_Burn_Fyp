@@ -33,6 +33,14 @@ features:
     orientations: 9
     pixels_per_cell: 32
     cells_per_block: 2
+  # Follow-up sweep: smaller HoG summaries so 16 colour values are not outnumbered.
+  # Each is combined with colour. The variant is chosen by cross-validation on the
+  # 20 training images only (ties go to fewer dimensions); only that one is scored on test.
+  hog_variants:
+    global_9: {orientations: 9, pixels_per_cell: 128, cells_per_block: 1}    # one orientation histogram
+    grid2x2_36: {orientations: 9, pixels_per_cell: 64, cells_per_block: 1}   # 2x2 cells
+    grid4x4_144: {orientations: 9, pixels_per_cell: 32, cells_per_block: 1}  # 4x4 cells, no block overlap
+    blocks_324: {orientations: 9, pixels_per_cell: 32, cells_per_block: 2}   # same as the primary run
 
 train:
   # The paper does not give kernel, C, or gamma. They are chosen by cross-validation

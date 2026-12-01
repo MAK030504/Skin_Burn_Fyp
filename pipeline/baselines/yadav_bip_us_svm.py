@@ -101,6 +101,20 @@ def _run(cfg: dict, run_dir: Path, log) -> None:
             f"accuracy 95% CI={result['accuracy_ci95'][0]:.3f}-{result['accuracy_ci95'][1]:.3f}")
         log("  " + format_metrics(result["test"]).replace("\n", "\n  "))
 
+    hog_sweep = None
+    variants = cfg["features"].get("hog_variants", {})
+    if variants:
+        hog_sweep = _hog_sweep(features, variants, y, train_idx, cfg, log)
+        chosen = hog_sweep["selected_feature_set"]
+        X = np.stack([_combine(item, chosen) for item in features])
+        result, search = _fit_and_score(X, y, train_idx, test_idx, classes, positive, cfg)
+        results[chosen] = result
+        log(f"[{chosen}] selected on training CV only; test scored once")
+        log(f"  best={result['best_params']}  train accuracy={result['train_accuracy']:.4f}")
+        log(f"  test sensitivity({positive})={result['sensitivity']:.4f}  specificity={result['specificity']:.4f}  "
+            f"accuracy 95% CI={result['accuracy_ci95'][0]:.3f}-{result['accuracy_ci95'][1]:.3f}")
+        log("  " + format_metrics(result["test"]).replace("\n", "\n  "))
+
     primary = cfg["features"]["primary"]
     _write_predictions(rows, test_idx, results, classes, run_dir / "predictions.csv")
     _write_cv(cv_rows, run_dir / "cv_results.csv")
@@ -115,6 +129,7 @@ def _run(cfg: dict, run_dir: Path, log) -> None:
         "test_depth_counts": count_by(rows, "test", "depth"),
         "primary_feature_set": primary,
         "majority_baseline": majority,
+        "hog_sweep": hog_sweep,
         "results": {name: {k: v for k, v in res.items() if k != "predictions"} for name, res in results.items()},
         "paper_reference": cfg.get("paper_reference"),
         "config": {"image": cfg["image"], "features": cfg["features"], "train": cfg["train"], "seed": cfg["seed"]},
@@ -134,17 +149,7 @@ def _combine(item: dict, feature_set: str) -> np.ndarray:
 
 
 def _fit_and_score(X, y, train_idx, test_idx, classes, positive, cfg):
-    from sklearn.model_selection import GridSearchCV, RepeatedStratifiedKFold
-    from sklearn.pipeline import Pipeline
-    from sklearn.preprocessing import StandardScaler
-    from sklearn.svm import SVC
-
-    seed = int(cfg["seed"])
-    cv_cfg = cfg["train"]["cv"]
-    cv = RepeatedStratifiedKFold(n_splits=int(cv_cfg["n_splits"]), n_repeats=int(cv_cfg["n_repeats"]), random_state=seed)
-    model = Pipeline([("scale", StandardScaler()), ("svc", SVC(random_state=seed))])
-    search = GridSearchCV(model, cfg["train"]["grid"], scoring=cfg["train"]["scoring"], cv=cv, refit=True, n_jobs=1)
-    search.fit(X[train_idx], y[train_idx])
+    search = _grid_search(X[train_idx], y[train_idx], cfg)
 
     train_pred = search.predict(X[train_idx])
     test_pred = search.predict(X[test_idx])
@@ -163,6 +168,48 @@ def _fit_and_score(X, y, train_idx, test_idx, classes, positive, cfg):
         "accuracy_ci95": _wilson(correct, len(test_idx)),
         "predictions": test_pred.tolist(),
     }, search
+
+
+def _hog_sweep(features, variants, y, train_idx, cfg, log) -> dict:
+    """Rank colour+HoG variants by cross-validation on the training images only.
+
+    The test split is not touched here. Ties go to the variant with fewer dimensions.
+    """
+    log("")
+    log("HoG sweep (colour + each HoG variant), scored by training CV only:")
+    ranking = []
+    for name in variants:
+        feature_set = f"color+hog_{name}"
+        X = np.stack([_combine(item, feature_set) for item in features])
+        search = _grid_search(X[train_idx], y[train_idx], cfg)
+        entry = {
+            "feature_set": feature_set,
+            "dims": int(X.shape[1]),
+            "cv_score": round(float(search.best_score_), 4),
+            "cv_std": round(float(search.cv_results_["std_test_score"][search.best_index_]), 4),
+            "best_params": {k.replace("svc__", ""): v for k, v in search.best_params_.items()},
+        }
+        ranking.append(entry)
+        log(f"  {feature_set:<26} dims={entry['dims']:<4} cv_{cfg['train']['scoring']}={entry['cv_score']:.4f} "
+            f"(sd {entry['cv_std']:.3f})  best={entry['best_params']}")
+    ranking.sort(key=lambda entry: (-entry["cv_score"], entry["dims"]))
+    log(f"  selected: {ranking[0]['feature_set']}")
+    return {"selection_rule": "highest training CV score, ties to fewer dims; test scored once",
+            "ranking": ranking, "selected_feature_set": ranking[0]["feature_set"]}
+
+
+def _grid_search(X_train, y_train, cfg):
+    from sklearn.model_selection import GridSearchCV, RepeatedStratifiedKFold
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+
+    seed = int(cfg["seed"])
+    cv_cfg = cfg["train"]["cv"]
+    cv = RepeatedStratifiedKFold(n_splits=int(cv_cfg["n_splits"]), n_repeats=int(cv_cfg["n_repeats"]), random_state=seed)
+    model = Pipeline([("scale", StandardScaler()), ("svc", SVC(random_state=seed))])
+    search = GridSearchCV(model, cfg["train"]["grid"], scoring=cfg["train"]["scoring"], cv=cv, refit=True, n_jobs=1)
+    return search.fit(X_train, y_train)
 
 
 def _majority_baseline(y_train, y_test, classes) -> dict:
