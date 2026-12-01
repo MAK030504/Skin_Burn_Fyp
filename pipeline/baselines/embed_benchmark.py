@@ -130,7 +130,17 @@ def _run(cfg, run_dir, cache_dir, only, log) -> None:
                 bench["classes"],
             )
             mcnemar.update({"model_a": f"{first['backbone']}/{first['head']}", "model_b": f"{second['backbone']}/{second['head']}"})
+        # The model chosen by the declared rule: best selection score (training CV or
+        # validation), never the test score. Ties keep config order.
+        trained = [r for r in results if r["benchmark"] == bench_name and isinstance(r["selection_score"], float)]
+        selected = max(trained, key=lambda r: r["selection_score"]) if trained else None
         summary["benchmarks"][bench_name] = {
+            "selected_by_rule": selected and {
+                "model": f"{selected['backbone']}/{selected['head']}",
+                "selection_score": selected["selection_score"],
+                "test_macro_f1": selected["test_macro_f1"],
+                "test_accuracy": selected["test_accuracy"],
+            },
             "task": bench["task"],
             "classes": bench["classes"],
             "selection": bench["selection"],
@@ -146,6 +156,9 @@ def _run(cfg, run_dir, cache_dir, only, log) -> None:
                 f"{r['key_recall_name']}={r['key_recall']:.4f}  sel={r['selection_score']}")
         if mcnemar:
             log(f"  McNemar top-2: b={mcnemar['b']} c={mcnemar['c']} p={mcnemar['p_value']:.4f}")
+        if selected:
+            log(f"  selected by {bench['selection']} (not by test): {selected['backbone']}/{selected['head']} "
+                f"sel={selected['selection_score']}  test macro_f1={selected['test_macro_f1']:.4f}")
 
     (run_dir / "metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     _write_results(results, run_dir / "results.csv")
