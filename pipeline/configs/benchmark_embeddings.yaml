@@ -1,0 +1,57 @@
+# Issue #49: frozen pretrained features + a simple head, compared on two benchmarks.
+# Run (GPU optional): python pipeline/baselines/embed_benchmark.py --config pipeline/configs/benchmark_embeddings.yaml
+#
+# A (bip_us): official 20 train / 74 test, graft vs non-graft. Head chosen by CV on train.
+# B (last_databurn): the same 70/15/15 seed-42 split as the ResNet-18 run. Head chosen on val.
+# Each test split is scored once per backbone/head. Prompts below were written before any scoring.
+
+name: embeddings
+seed: 42
+image_size: 224          # full-frame resize, no crop (a crop can drop the wound), as in burnpipe
+batch_size: 32
+
+benchmarks:
+  bip_us:
+    config: pipeline/configs/baseline_yadav_bip_us.yaml
+    selection: train_cv
+  last_databurn:
+    config: pipeline/configs/classify_last_databurn.yaml
+    selection: val
+
+backbones:
+  resnet18:        {kind: torchvision, arch: resnet18}
+  efficientnet_b0: {kind: torchvision, arch: efficientnet_b0}
+  dinov2_vits14:   {kind: timm, arch: vit_small_patch14_dinov2.lvd142m}
+  clip_vitb32:     {kind: open_clip, arch: ViT-B-32, pretrained: openai}
+  biomedclip:      {kind: open_clip, arch: "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"}
+
+heads:
+  logreg:
+    - {clf__C: [0.001, 0.01, 0.1, 1, 10]}
+  svm:
+    - {clf__kernel: [linear], clf__C: [0.001, 0.01, 0.1, 1, 10]}
+    - {clf__kernel: [rbf], clf__C: [0.1, 1, 10, 100], clf__gamma: [scale]}
+
+cv: {n_splits: 5, n_repeats: 10}
+
+# Zero-shot class prompts for the vision-language backbones (mean of the prompt embeddings per class).
+prompts:
+  bip_us:
+    non_graft:
+      - a photo of a superficial partial-thickness burn wound
+      - a photo of a superficial dermal burn with blisters and pink moist skin
+      - a photo of a burn that will heal without a skin graft
+    graft:
+      - a photo of a deep partial-thickness burn wound
+      - a photo of a full-thickness burn with white, leathery or charred skin
+      - a photo of a burn that needs a skin graft
+  last_databurn:
+    first:
+      - a photo of a first-degree burn
+      - a photo of a superficial burn with red, dry, unbroken skin
+    second:
+      - a photo of a second-degree burn
+      - a photo of a partial-thickness burn with blisters
+    third:
+      - a photo of a third-degree burn
+      - a photo of a full-thickness burn with white, brown or charred leathery skin
