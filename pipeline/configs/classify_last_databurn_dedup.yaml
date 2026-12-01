@@ -1,0 +1,47 @@
+# Kaggle last-databurn degree folders with near-duplicates removed (issue #50).
+# Same labels and split rule as classify_last_databurn.yaml; the only change is the
+# perceptual-hash step, so the two runs are not the same split and are not compared row for row.
+#
+# Threshold 12 was chosen by looking at sample pairs: every pair at distance <= 12 was the
+# same photo (resized, re-encoded, or watermarked); from 14 upward most pairs were different
+# photos and the pair count jumps (93 at 14, 262 at 16, 986 at 18).
+
+name: last_databurn_degree_dedup
+task: classify_degree
+label_note: >
+  Labels are the Kaggle last-databurn folder names (1st / 2nd / 3rd degree), with
+  exact and near-duplicate images removed (pHash distance <= 12; groups whose copies
+  carry different labels are dropped). They are not clinician-verified. Do not report
+  this as clinical accuracy.
+
+classes: [first, second, third]
+seed: 42
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+source:
+  kind: folder
+  root: datasets/kaggle/last-databurn/last_databurn
+  label_map:
+    "1st degree": first
+    "2nd degree": second
+    "3nd degree": third
+
+dedup:
+  phash_max_distance: 12
+
+image:
+  size: 224
+  min_short_side: 0
+
+train:
+  backbone: resnet18
+  pretrained: true
+  epochs: 8
+  patience: 3
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0001
+  num_workers: 0

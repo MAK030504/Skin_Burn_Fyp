@@ -34,6 +34,21 @@ def build_manifest(config: dict, out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     classes = [str(label) for label in config["classes"]]
     rows, skipped = collect_rows(config, classes)
+    max_distance = (config.get("dedup") or {}).get("phash_max_distance")
+    if max_distance is not None:
+        # An exact copy filed under two labels keeps its first copy above; with dedup
+        # on, drop that copy too, since its label is not known.
+        conflicted = {
+            item["reason"].split(" with ", 1)[1].rsplit(" (", 1)[0]
+            for item in skipped
+            if item["reason"].startswith("duplicate_label_conflict with ")
+        }
+        for row in [row for row in rows if row["image_path"] in conflicted]:
+            rows.remove(row)
+            skipped.append({"image_path": row["image_path"], "source_label": row["source_label"],
+                            "reason": "exact_duplicate_label_conflict (kept copy dropped)"})
+        rows, near = remove_near_duplicates(rows, int(max_distance))
+        skipped.extend(near)
     if not rows:
         raise SystemExit("No usable images found for this config.")
 
@@ -267,6 +282,66 @@ def assign_splits(rows: list[dict], classes: list[str], ratios: tuple[float, flo
             row["split"] = "test"
         if n_test != len(items) - n_train - n_val:
             raise RuntimeError(f"Split counts do not add up for class {label}")
+
+
+def remove_near_duplicates(rows: list[dict], max_distance: int) -> tuple[list[dict], list[dict]]:
+    """Group images whose perceptual hashes differ by at most max_distance bits.
+
+    Groups are transitive (A~B and B~C put A, B, C together). A group with one
+    label keeps its first image by path. A group whose images carry different
+    labels is dropped entirely, because the same photo cannot be two degrees.
+    """
+    import imagehash
+    import numpy as np
+
+    hashes = []
+    for row in rows:
+        with Image.open(_absolute(row["image_path"])) as image:
+            hashes.append(imagehash.phash(image.convert("RGB")).hash.flatten())
+    bits = np.array(hashes, dtype=np.uint8)
+    distances = (bits[:, None, :] != bits[None, :, :]).sum(-1)
+
+    parent = list(range(len(rows)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for i, j in zip(*np.nonzero(np.triu(distances <= max_distance, 1))):
+        parent[find(int(i))] = find(int(j))
+
+    groups: dict[int, list[int]] = defaultdict(list)
+    for index in range(len(rows)):
+        groups[find(index)].append(index)
+
+    kept: list[dict] = []
+    skipped: list[dict] = []
+    for members in groups.values():
+        members.sort(key=lambda index: rows[index]["image_path"])
+        labels = {rows[index]["label"] for index in members}
+        if len(members) == 1:
+            kept.append(rows[members[0]])
+            continue
+        keeper = rows[members[0]]["image_path"]
+        for position, index in enumerate(members):
+            row = rows[index]
+            if len(labels) > 1:
+                reason = f"near_duplicate_label_conflict (phash<={max_distance}, group of {len(members)}: {sorted(labels)})"
+            elif position == 0:
+                kept.append(row)
+                continue
+            else:
+                reason = f"near_duplicate_same_label of {keeper} (phash<={max_distance})"
+            skipped.append({"image_path": row["image_path"], "source_label": row["source_label"], "reason": reason})
+    kept.sort(key=lambda row: row["image_path"])
+    return kept, skipped
+
+
+def _absolute(stored: str) -> Path:
+    path = Path(stored)
+    return path if path.is_absolute() else REPO_ROOT / path
 
 
 def read_manifest(path: Path) -> list[dict]:

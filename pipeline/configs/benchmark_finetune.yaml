@@ -1,0 +1,37 @@
+# Issue #50: fine-tune seven backbones on the deduplicated last-databurn split.
+# Run: python pipeline/baselines/finetune_benchmark.py --config pipeline/configs/benchmark_finetune.yaml
+#
+# Every run uses the base config's data and split (split seed 42). Only the training
+# seed changes between repeats. All settings below were fixed before any run.
+
+name: finetune
+base_config: pipeline/configs/classify_last_databurn_dedup.yaml
+train_seeds: [1, 2, 3]
+
+# Shared recipe; each model can override.
+train:
+  pretrained: true
+  epochs: 20
+  patience: 5
+  batch_size: 32
+  num_workers: 8
+  augment: strong      # h/v flips, rotation 15 deg, colour jitter, no crop
+  scheduler: cosine
+  amp: true
+
+models:
+  resnet18:           {backbone: resnet18,           lr: 0.0003, weight_decay: 0.0001}
+  efficientnet_b0:    {backbone: efficientnet_b0,    lr: 0.0003, weight_decay: 0.0001}
+  mobilenet_v3_large: {backbone: mobilenet_v3_large, lr: 0.0003, weight_decay: 0.0001}
+  convnext_tiny:      {backbone: convnext_tiny,      lr: 0.0001, weight_decay: 0.05}
+  dinov2_vits14:      {backbone: dinov2_vits14,      lr: 0.00002, weight_decay: 0.05}
+  clip_vitb32:        {backbone: clip_vitb32,        lr: 0.00002, weight_decay: 0.05}
+  biomedclip:         {backbone: biomedclip,         lr: 0.00002, weight_decay: 0.05}
+
+# Selection rule (issue #50): highest mean validation macro-F1 over the training seeds.
+# If the runner-up's mean is within the larger of the two seed standard deviations,
+# the smaller and faster model is chosen. Test is reported, never used to choose.
+cpu_latency:
+  threads: 4
+  warmup: 5
+  iterations: 30

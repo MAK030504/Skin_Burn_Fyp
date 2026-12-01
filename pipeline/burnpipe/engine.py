@@ -17,7 +17,7 @@ from burnpipe.config import REPO_ROOT, load_config
 from burnpipe.data import build_transforms, class_weights, make_loader
 from burnpipe.manifest import build_manifest, read_manifest
 from burnpipe.metrics import classification_metrics, format_metrics
-from burnpipe.model import build_model
+from burnpipe.model import backbone_normalization, build_model
 
 
 def prepare(config_path: str, out_dir: str | None) -> Path:
@@ -30,7 +30,7 @@ def prepare(config_path: str, out_dir: str | None) -> Path:
     return manifest
 
 
-def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: str | None) -> Path:
+def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: str | None, seed: int | None = None) -> Path:
     config = load_config(config_path)
     destination = Path(run_dir) if run_dir else _new_run_dir(config)
     if not destination.is_absolute():
@@ -61,16 +61,26 @@ def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: 
     num_workers = int(train_cfg.get("num_workers", 0))
     epoch_count = int(epochs if epochs is not None else train_cfg.get("epochs", 8))
     patience = int(train_cfg.get("patience", 3))
-    seed = int(config.get("seed", 42))
+    split_seed = int(config.get("seed", 42))
+    # The split always uses the config seed. The training seed (weights init, batch
+    # order, augmentation) can differ, so several runs share one frozen split.
+    seed = int(seed if seed is not None else train_cfg.get("seed", split_seed))
     _set_seed(seed)
+    backbone = str(train_cfg.get("backbone", "resnet18"))
+    norm = backbone_normalization(backbone)
+    augment = str(train_cfg.get("augment", "basic"))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    log(f"device={device}  backbone={train_cfg.get('backbone', 'resnet18')}  epochs={epoch_count}")
+    use_amp = bool(train_cfg.get("amp", False)) and device.type == "cuda"
+    log(
+        f"device={device}  backbone={backbone}  epochs={epoch_count}  split_seed={split_seed}  "
+        f"train_seed={seed}  augment={augment}  amp={use_amp}  scheduler={train_cfg.get('scheduler', 'none')}"
+    )
     if device.type == "cpu":
         torch.set_num_threads(min(8, os_cpu_count()))
 
     model = build_model(
-        str(train_cfg.get("backbone", "resnet18")),
+        backbone,
         num_classes=len(classes),
         pretrained=bool(train_cfg.get("pretrained", True)),
     ).to(device)
@@ -82,8 +92,15 @@ def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: 
         weight_decay=float(train_cfg.get("weight_decay", 1e-4)),
     )
 
-    train_loader = make_loader(train_rows, classes, image_size, batch_size, True, num_workers, seed)
-    val_loader = make_loader(val_rows, classes, image_size, batch_size, False, num_workers, seed)
+    scheduler = (
+        torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epoch_count)
+        if train_cfg.get("scheduler") == "cosine"
+        else None
+    )
+    scaler = torch.amp.GradScaler("cuda") if use_amp else None
+
+    train_loader = make_loader(train_rows, classes, image_size, batch_size, True, num_workers, seed, norm, augment)
+    val_loader = make_loader(val_rows, classes, image_size, batch_size, False, num_workers, seed, norm)
 
     history_path = destination / "history.csv"
     with history_path.open("w", newline="", encoding="utf-8") as handle:
@@ -94,11 +111,14 @@ def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: 
         writer.writeheader()
 
         best_f1 = -1.0
+        best_val: dict = {}
         stale = 0
         for epoch in range(1, epoch_count + 1):
             train_loss = _train_one_epoch(
-                model, train_loader, criterion, optimizer, device, max_steps, log, epoch
+                model, train_loader, criterion, optimizer, device, max_steps, log, epoch, scaler
             )
+            if scheduler is not None:
+                scheduler.step()
             val_metrics = _run_split(model, val_loader, criterion, device, classes)
             val_metrics["split"] = "val"
             log(
@@ -119,6 +139,7 @@ def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: 
             _save_checkpoint(destination / "last.pt", model, config, classes, image_size, epoch)
             if val_metrics["macro_f1"] > best_f1:
                 best_f1 = val_metrics["macro_f1"]
+                best_val = {**val_metrics, "epoch": epoch}
                 stale = 0
                 _save_checkpoint(destination / "best.pt", model, config, classes, image_size, epoch)
                 log(f"saved best.pt  val_macro_f1={best_f1:.4f}")
@@ -133,10 +154,14 @@ def train(config_path: str, epochs: int | None, max_steps: int | None, run_dir: 
 
     if max_steps is None:
         _load_weights(model, destination / "best.pt", device)
-        test_loader = make_loader(test_rows, classes, image_size, batch_size, False, num_workers, seed)
+        test_loader = make_loader(test_rows, classes, image_size, batch_size, False, num_workers, seed, norm)
         test_metrics = _run_split(model, test_loader, criterion, device, classes)
         test_metrics["split"] = "test"
         test_metrics["checkpoint"] = "best.pt"
+        test_metrics["backbone"] = backbone
+        test_metrics["split_seed"] = split_seed
+        test_metrics["train_seed"] = seed
+        test_metrics["val_at_best"] = best_val
         _write_metrics(destination / "metrics.json", test_metrics)
         log("test split (best.pt, not used for model selection)")
         log(format_metrics(test_metrics))
@@ -167,6 +192,7 @@ def evaluate(run_dir: str) -> dict:
         train=False,
         num_workers=0,
         seed=0,
+        norm=backbone_normalization(checkpoint["backbone"]),
     )
     metrics = _run_split(model, loader, nn.CrossEntropyLoss(), device, classes)
     metrics["split"] = "test"
@@ -193,7 +219,7 @@ def predict(run_dir: str, image_path: str) -> dict:
         else:
             raise SystemExit(f"Image not found: {image_path}")
 
-    transform = build_transforms(int(checkpoint["image_size"]), train=False)
+    transform = build_transforms(int(checkpoint["image_size"]), train=False, norm=backbone_normalization(checkpoint["backbone"]))
     with Image.open(path) as image:
         tensor = transform(image.convert("RGB")).unsqueeze(0).to(device)
     with torch.no_grad():
@@ -206,7 +232,7 @@ def predict(run_dir: str, image_path: str) -> dict:
     return {"label": chosen, "probabilities": scores, "image": str(path)}
 
 
-def _train_one_epoch(model, loader, criterion, optimizer, device, max_steps, log, epoch) -> float:
+def _train_one_epoch(model, loader, criterion, optimizer, device, max_steps, log, epoch, scaler=None) -> float:
     model.train()
     total_loss = 0.0
     total_n = 0
@@ -214,9 +240,16 @@ def _train_one_epoch(model, loader, criterion, optimizer, device, max_steps, log
         images = images.to(device)
         targets = targets.to(device)
         optimizer.zero_grad(set_to_none=True)
-        loss = criterion(model(images), targets)
-        loss.backward()
-        optimizer.step()
+        if scaler is not None:
+            with torch.autocast(device_type="cuda", dtype=torch.float16):
+                loss = criterion(model(images), targets)
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            loss = criterion(model(images), targets)
+            loss.backward()
+            optimizer.step()
         total_loss += loss.item() * targets.size(0)
         total_n += targets.size(0)
         if step == 1 or step % 20 == 0:
