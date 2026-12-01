@@ -217,7 +217,9 @@ def _load_backbone(spec: dict, device):
         if hasattr(model, "fc"):
             model.fc = torch.nn.Identity()
         else:
-            model.classifier = torch.nn.Identity()
+            # Replace only the last Linear, so blocks such as ConvNeXt's norm + flatten stay.
+            last = max(i for i, layer in enumerate(model.classifier) if isinstance(layer, torch.nn.Linear))
+            model.classifier[last] = torch.nn.Identity()
         forward = model
     elif kind == "timm":
         import timm

@@ -18,7 +18,8 @@ BACKBONES = {
     "mobilenet_v3_large": {"kind": "torchvision", "norm": IMAGENET_NORM},
     "convnext_tiny": {"kind": "torchvision", "norm": IMAGENET_NORM},
     "dinov2_vits14": {"kind": "timm", "arch": "vit_small_patch14_dinov2.lvd142m", "norm": IMAGENET_NORM},
-    "clip_vitb32": {"kind": "open_clip", "arch": "ViT-B-32", "pretrained": "openai", "norm": CLIP_NORM},
+    # OpenAI CLIP weights were trained with QuickGELU; the plain ViT-B-32 config would mismatch.
+    "clip_vitb32": {"kind": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai", "norm": CLIP_NORM},
     "biomedclip": {
         "kind": "open_clip",
         "arch": "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",

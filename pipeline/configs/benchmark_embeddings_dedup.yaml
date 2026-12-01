@@ -1,0 +1,43 @@
+# Issue #50: the #49 frozen-feature benchmark rerun on the deduplicated last-databurn split,
+# so each backbone has a frozen and a fine-tuned row on the same data.
+# Run: python pipeline/baselines/embed_benchmark.py --config pipeline/configs/benchmark_embeddings_dedup.yaml
+
+name: embeddings_dedup
+seed: 42
+image_size: 224
+batch_size: 32
+
+benchmarks:
+  last_databurn:
+    config: pipeline/configs/classify_last_databurn_dedup.yaml
+    selection: val
+
+backbones:
+  resnet18:        {kind: torchvision, arch: resnet18}
+  efficientnet_b0: {kind: torchvision, arch: efficientnet_b0}
+  mobilenet_v3_large: {kind: torchvision, arch: mobilenet_v3_large}
+  convnext_tiny:   {kind: torchvision, arch: convnext_tiny}
+  dinov2_vits14:   {kind: timm, arch: vit_small_patch14_dinov2.lvd142m}
+  clip_vitb32:     {kind: open_clip, arch: ViT-B-32-quickgelu, pretrained: openai}
+  biomedclip:      {kind: open_clip, arch: "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"}
+
+heads:
+  logreg:
+    - {clf__C: [0.001, 0.01, 0.1, 1, 10]}
+  svm:
+    - {clf__kernel: [linear], clf__C: [0.001, 0.01, 0.1, 1, 10]}
+    - {clf__kernel: [rbf], clf__C: [0.1, 1, 10, 100], clf__gamma: [scale]}
+
+cv: {n_splits: 5, n_repeats: 10}
+
+prompts:
+  last_databurn:
+    first:
+      - a photo of a first-degree burn
+      - a photo of a superficial burn with red, dry, unbroken skin
+    second:
+      - a photo of a second-degree burn
+      - a photo of a partial-thickness burn with blisters
+    third:
+      - a photo of a third-degree burn
+      - a photo of a full-thickness burn with white, brown or charred leathery skin
