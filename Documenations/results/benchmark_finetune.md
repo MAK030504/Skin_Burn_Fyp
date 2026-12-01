@@ -78,6 +78,8 @@ Rule (issue #50, fixed before running): highest mean validation macro-F1; models
 
 **Pipeline classifier: fine-tuned DINOv2 ViT-S/14.**
 
+Confirmed by the team on 1 December 2026, before any gold-set scoring: the rule stays as written (validation macro-F1, not third-degree recall), so DINOv2-S is the classifier carried into the pipeline. EfficientNet-B0 remains the documented alternative if the rule is ever changed, and any such change must be made before the gold set is scored.
+
 ## What the numbers say
 
 - **Fine-tuning beats frozen features on this split** for five of the seven families; for DINOv2-S and BiomedCLIP the two are level (best frozen head 0.736 vs fine-tuned 0.715 ± 0.045; 0.697 vs 0.702 ± 0.015). Overall: fine-tuned test macro-F1 0.70–0.79, frozen 0.66–0.74. Zero-shot is still near or below chance.
