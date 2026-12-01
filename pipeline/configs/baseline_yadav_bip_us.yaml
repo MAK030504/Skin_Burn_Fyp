@@ -1,0 +1,59 @@
+# Classical baseline after Yadav et al. (2019), IEEE JTEHM, doi:10.1109/JTEHM.2019.2923628.
+# Separate experiment from classify_last_databurn.yaml: different data, different task.
+# Run: python pipeline/baselines/yadav_bip_us_svm.py --config pipeline/configs/baseline_yadav_bip_us.yaml
+
+name: yadav_bip_us
+task: graft_vs_non_graft
+label_note: >
+  Labels are the BIP_US clinical depth labels from the database README.pdf
+  (Univ. of Seville / Virgen del Rocio Hospital), collapsed as in Yadav et al.:
+  superficial dermal = non_graft; deep dermal and full thickness = graft.
+  Binary graft decision on 74 test images. Not a clinical validation and not
+  comparable to the three-class last-databurn degree result.
+
+classes: [non_graft, graft]
+positive_class: graft
+seed: 42
+
+source:
+  kind: bip_us
+  root: datasets/bip_us/extracted/Burns_BIP_US_database
+  # Official split; the run stops if the README counts differ.
+  expected_counts:
+    train: {graft: 11, non_graft: 9}
+    test: {graft: 41, non_graft: 33}
+
+image:
+  size: 128          # paper says "resized" without a size
+
+features:
+  primary: color+hog # the paper's feature set; the other sets are an ablation
+  ablations: [color, hog]
+  hog:
+    orientations: 9
+    pixels_per_cell: 32
+    cells_per_block: 2
+  # Follow-up sweep: smaller HoG summaries so 16 colour values are not outnumbered.
+  # Each is combined with colour. The variant is chosen by cross-validation on the
+  # 20 training images only (ties go to fewer dimensions); only that one is scored on test.
+  hog_variants:
+    global_9: {orientations: 9, pixels_per_cell: 128, cells_per_block: 1}    # one orientation histogram
+    grid2x2_36: {orientations: 9, pixels_per_cell: 64, cells_per_block: 1}   # 2x2 cells
+    grid4x4_144: {orientations: 9, pixels_per_cell: 32, cells_per_block: 1}  # 4x4 cells, no block overlap
+    blocks_324: {orientations: 9, pixels_per_cell: 32, cells_per_block: 2}   # same as the primary run
+
+train:
+  # The paper does not give kernel, C, or gamma. They are chosen by cross-validation
+  # on the 20 training images only. The test split is scored once per feature set.
+  cv:
+    n_splits: 5
+    n_repeats: 10
+  scoring: accuracy
+  grid:
+    - {svc__kernel: [linear], svc__C: [0.01, 0.1, 1, 10, 100]}
+    - {svc__kernel: [rbf], svc__C: [0.1, 1, 10, 100], svc__gamma: [scale, 0.001, 0.01, 0.1]}
+
+paper_reference:
+  test_accuracy: 0.8243   # 61 / 74
+  train_accuracy: 0.98
+  prior_method: {name: MDS (Acha et al.), test_accuracy: 0.7973}

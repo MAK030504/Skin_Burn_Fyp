@@ -71,3 +71,27 @@ Edit that file first if the folder or CSV path differs. `degree` must be `first`
 - Not segmentation, severity, or recovery. Those need masks and paired visits. Degree classification is the first module on the roadmap.
 - Not mixed with BIP_US. That set uses superficial / deep dermal / full thickness, which is a different label scheme.
 - Roboflow exports are not in this config. Several of them use unnamed classes `0/1/2` or add a fourth degree, so they are not the same three-class task.
+
+## Literature baseline: Yadav et al. (2019) SVM on BIP_US
+
+A classical baseline kept apart from the degree trainer. It reads the BIP_US labels from the database `README.pdf`, keeps the official 20 training / 74 test split, collapses depth into graft vs non-graft (superficial dermal = non-graft), extracts CIELAB colour statistics and HoG, picks SVM hyperparameters by cross-validation on the training images, and scores the test images once.
+
+From the repository root (CPU, a few seconds):
+
+```powershell
+python pipeline/baselines/yadav_bip_us_svm.py --config pipeline/configs/baseline_yadav_bip_us.yaml
+```
+
+It needs `datasets/bip_us/extracted/Burns_BIP_US_database/` with `README.pdf`, `Training set/`, and `Testing set/`. The run stops if the label counts differ from the config. Outputs land in `runs/baseline/yadav_bip_us/<timestamp>/`:
+
+| File | What it is |
+|---|---|
+| `manifest.csv` | Every image with photo id, depth, graft label, and split |
+| `metrics.json` | Test metrics per feature set, majority baseline, chosen hyperparameters, paper reference |
+| `predictions.csv` | Test prediction per image for each feature set |
+| `cv_results.csv` | Cross-validation score for every hyperparameter combination |
+
+The config also lists `hog_variants`. Each is combined with the colour features and ranked by cross-validation on the training images only; the winner is scored on test once and reported as a separate follow-up result (`hog_sweep` in `metrics.json`).
+| `train.log`, `config.snapshot.yaml` | Log and config copy |
+
+Results and the deviations from the paper are in [`Documenations/results/baseline_yadav_bip_us.md`](../Documenations/results/baseline_yadav_bip_us.md). This is a binary graft task on a different dataset; do not put it in the same headline as the last-databurn degree result.
