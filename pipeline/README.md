@@ -104,4 +104,14 @@ ResNet-18, EfficientNet-B0, DINOv2-S, CLIP ViT-B/32, and BiomedCLIP as fixed fea
 python pipeline/baselines/embed_benchmark.py --config pipeline/configs/benchmark_embeddings.yaml
 ```
 
-`--only resnet18 dinov2_vits14` limits the backbones. Outputs: `metrics.json` (ranking, the model picked by the selection rule, McNemar test), `results.csv`, and test predictions per benchmark. Results: [`Documenations/results/benchmark_embeddings.md`](../Documenations/results/benchmark_embeddings.md).
+`--only resnet18 dinov2_vits14` limits the backbones. `benchmark_embeddings_dedup.yaml` runs the same benchmark on the deduplicated split. Outputs: `metrics.json` (ranking, the model picked by the selection rule, McNemar test), `results.csv`, and test predictions per benchmark. Results: [`Documenations/results/benchmark_embeddings.md`](../Documenations/results/benchmark_embeddings.md).
+
+## Benchmark: fine-tuning and the pipeline classifier (issue #50)
+
+`classify_last_databurn_dedup.yaml` adds perceptual-hash near-duplicate removal (`dedup.phash_max_distance: 12`) to the last-databurn split. The runner fine-tunes seven backbones (`resnet18`, `efficientnet_b0`, `mobilenet_v3_large`, `convnext_tiny`, `dinov2_vits14`, `clip_vitb32`, `biomedclip`) with three training seeds on that split, picks one by mean validation macro-F1, and measures CPU latency. Finished runs are skipped, so the same `--run-root` resumes.
+
+```powershell
+python pipeline/baselines/finetune_benchmark.py --config pipeline/configs/benchmark_finetune.yaml
+```
+
+Trainer options added for this (all off unless a config sets them): `train.augment: strong`, `train.scheduler: cosine`, `train.amp: true`, and `--seed` / `train.seed` for a training seed separate from the split seed. Results and the decision: [`Documenations/results/benchmark_finetune.md`](../Documenations/results/benchmark_finetune.md).

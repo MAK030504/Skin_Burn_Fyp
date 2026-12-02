@@ -28,6 +28,7 @@ def main() -> int:
     train_parser.add_argument("--epochs", type=int, default=None)
     train_parser.add_argument("--max-steps", type=int, default=None, help="Smoke test: stop the first epoch early.")
     train_parser.add_argument("--run-dir", default=None)
+    train_parser.add_argument("--seed", type=int, default=None, help="Training seed. The split keeps the config seed.")
 
     eval_parser = sub.add_parser("evaluate", help="Score best.pt on the test rows stored in a run.")
     eval_parser.add_argument("--run-dir", required=True)
@@ -40,7 +41,7 @@ def main() -> int:
     if args.command == "prepare":
         prepare(args.config, args.out)
     elif args.command == "train":
-        train(args.config, args.epochs, args.max_steps, args.run_dir)
+        train(args.config, args.epochs, args.max_steps, args.run_dir, args.seed)
     elif args.command == "evaluate":
         evaluate(args.run_dir)
     elif args.command == "predict":

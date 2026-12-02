@@ -15,26 +15,30 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
-def build_transforms(image_size: int, train: bool) -> T.Compose:
+def build_transforms(
+    image_size: int,
+    train: bool,
+    norm: tuple = (IMAGENET_MEAN, IMAGENET_STD),
+    augment: str = "basic",
+) -> T.Compose:
     # Resize the full frame. A random crop can drop the wound, which is the
     # only region the degree label refers to.
-    if train:
-        return T.Compose(
-            [
-                T.Resize((image_size, image_size)),
-                T.RandomHorizontalFlip(),
-                T.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.08),
-                T.ToTensor(),
-                T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
-            ]
-        )
-    return T.Compose(
-        [
-            T.Resize((image_size, image_size)),
-            T.ToTensor(),
-            T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    mean, std = norm
+    steps = [T.Resize((image_size, image_size))]
+    if train and augment == "strong":
+        steps += [
+            T.RandomHorizontalFlip(),
+            T.RandomVerticalFlip(),
+            T.RandomRotation(15),
+            T.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1),
         ]
-    )
+    elif train:
+        steps += [
+            T.RandomHorizontalFlip(),
+            T.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.08),
+        ]
+    steps += [T.ToTensor(), T.Normalize(mean, std)]
+    return T.Compose(steps)
 
 
 class BurnImageDataset(Dataset):
@@ -56,8 +60,18 @@ class BurnImageDataset(Dataset):
         return tensor, target
 
 
-def make_loader(rows: list[dict], classes: list[str], image_size: int, batch_size: int, train: bool, num_workers: int, seed: int):
-    dataset = BurnImageDataset(rows, classes, build_transforms(image_size, train=train))
+def make_loader(
+    rows: list[dict],
+    classes: list[str],
+    image_size: int,
+    batch_size: int,
+    train: bool,
+    num_workers: int,
+    seed: int,
+    norm: tuple = (IMAGENET_MEAN, IMAGENET_STD),
+    augment: str = "basic",
+):
+    dataset = BurnImageDataset(rows, classes, build_transforms(image_size, train=train, norm=norm, augment=augment))
     generator = torch.Generator()
     generator.manual_seed(seed)
     return torch.utils.data.DataLoader(
