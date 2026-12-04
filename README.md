@@ -366,6 +366,7 @@ Large image archives are listed in `.gitignore` (`datasets/`) so they are not co
 | Scope | `Documenations/SDP - Scope Document .docx` | Formal objectives and roles |
 | Dataset inventory | `datasets/README.md` | What was downloaded and how |
 | Next steps | `Documenations/Next_Steps.md` | Build order from the current baseline |
+| SRS (IEEE) | `Documenations/SRS/` | Software requirements, survey, elicitation results |
 | Branch rules | `CONTRIBUTING.md` | `dev`, `main`, and pull requests |
 
 If the scope document and this README disagree on **clinical claims**, prefer this README’s conservative wording (prototype, decision support, no outcome claims). If they disagree on **dates or deliverables**, prefer the official roadmap PDF.
