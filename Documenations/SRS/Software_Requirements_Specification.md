@@ -4,7 +4,7 @@
 
 **AI-Based Burn Severity Assessment and Recovery Monitoring System**
 
-Version 1.0 (Draft for Review)
+Version 1.1 (Draft for Review)
 
 Prepared by: Abdur Rehman (2023054), Mustafa Avais (2023564)  
 Supervisor: Dr. Asad Mehmood  
@@ -28,6 +28,7 @@ Appendix A: [Glossary](#appendix-a-glossary)
 Appendix B: [Requirements Elicitation Instruments](#appendix-b-requirements-elicitation-instruments)  
 Appendix C: [Requirements Traceability Matrix](#appendix-c-requirements-traceability-matrix)  
 Appendix D: [To Be Determined List](#appendix-d-to-be-determined-list)  
+Appendix E: [Analysis Models](#appendix-e-analysis-models)  
 
 ### Revision History
 
@@ -35,6 +36,7 @@ Appendix D: [To Be Determined List](#appendix-d-to-be-determined-list)
 |------|------|--------------------|---------|
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft | 1.0 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Added recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
+| Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E). §2.8 figures marked pending verification against the raw export (TBD-7). | 1.1 |
 
 ---
 
@@ -50,7 +52,8 @@ This document is intended for the development team, supervisors, testers, and ac
 
 This SRS follows **IEEE Std 830-1998** (Recommended Practice for Software Requirements Specifications). Conventions used:
 
-- **Requirement IDs:** `FR-X.Y` (functional), `NFR-X.Y` (non-functional), `REQ-X.Y` (generic where noted).
+- **Requirement IDs:** `FR-X.Y` (functional), `NFR-X.Y` (non-functional), `BR-X` (business rules).
+- **Shall / should:** "shall" marks a mandatory requirement; "should" marks a desirable one that may be deferred without failing acceptance.
 - **Priority:** **High** (core prototype), **Medium** (important for evaluation), **Low** (desirable enhancement).
 - **Bold** indicates key system terms; *italic* indicates parameters and endpoints.
 - Parent requirements apply to sub-requirements unless stated otherwise.
@@ -85,9 +88,13 @@ Burn severity and healing progress are still assessed largely by **visual inspec
 - Project README: `README.md` (repository ground truth)  
 - Literature review: `../Literature_Review.md`  
 - Yadav et al., IEEE JTEHM, 2019 — [doi:10.1109/JTEHM.2019.2923628](https://doi.org/10.1109/JTEHM.2019.2923628)  
-- Liu et al., *Comput. Math. Methods Med.*, 2021 — burn segmentation framework  
-- Boissin et al., *Sci. Rep.*, 2023 — acute burn assessment  
-- Ethier et al., *J. Burn Care Res.*, 2024 — longitudinal healing tracking (SATA)  
+- Cirillo et al., *J. Burn Care Res.*, 2019 — CNN burn depth classification — [doi:10.1093/jbcr/irz103](https://doi.org/10.1093/jbcr/irz103)  
+- Chauhan & Goyal, *Burns*, 2020 — body-part-specific severity (BPBSAM) — [doi:10.1016/j.burns.2020.03.007](https://doi.org/10.1016/j.burns.2020.03.007)  
+- Liu et al., *Comput. Math. Methods Med.*, 2021 — burn area and depth segmentation — [doi:10.1155/2021/5514224](https://doi.org/10.1155/2021/5514224)  
+- Boissin et al., *Sci. Rep.*, 2023 — acute burn assessment — [doi:10.1038/s41598-023-28164-4](https://doi.org/10.1038/s41598-023-28164-4)  
+- Ethier et al., *J. Burn Care Res.*, 2024 — longitudinal healing tracking (SATA) — [doi:10.1093/jbcr/irad197](https://doi.org/10.1093/jbcr/irad197)  
+- Burns BIP_US database, Biomedical Image Processing Group, Signal Theory and Communications Department, University of Seville, and Virgen del Rocío Hospital, Seville (research use; citation required by its licence)  
+- Project results notes: `../results/baseline_yadav_bip_us.md`, `../results/benchmark_embeddings.md`, `../results/benchmark_finetune.md`, `../results/classify_last_databurn.md`  
 - FastAPI documentation: [https://fastapi.tiangolo.com/](https://fastapi.tiangolo.com/)  
 - PyTorch documentation: [https://pytorch.org/docs/](https://pytorch.org/docs/)
 
@@ -155,8 +162,10 @@ The product does not integrate with hospital information systems in Version 1.0.
 - OS: Linux (Ubuntu 20.04+) or Windows 10/11 for local dev  
 - CPU: 4+ cores  
 - RAM: 16 GB minimum (32 GB recommended for GPU training)  
-- GPU: NVIDIA with CUDA support recommended for training; CPU inference acceptable for prototype demos with longer latency  
+- GPU: NVIDIA with CUDA support for training; CPU inference is sufficient for demos (measured: about 33 ms per image for the selected classifier on 4 CPU threads)  
 - Storage: 50 GB+ for datasets, checkpoints, and logs (datasets not shipped in git)
+
+**Environment used so far (verified):** training on a GIKI Linux workstation with an NVIDIA RTX A2000 (12 GB), Python 3.10, PyTorch 2.11 + CUDA 12.8; development on Windows 11 with Python 3.13 (CPU). Classical baselines and data preparation run on CPU in seconds.
 
 **Deployment target (academic demo):** university server or cloud VM; bind HTTP to `0.0.0.0` and platform `PORT` when using hosted platforms.
 
@@ -166,7 +175,9 @@ The product does not integrate with hospital information systems in Version 1.0.
 - **Label heterogeneity:** graft/non-graft (BIP_US) ≠ three-class degree; requirements must not mix tasks without explicit mapping.  
 - **Longitudinal data:** recovery features require **paired** visits; most public sets are cross-sectional.  
 - **Prototype disclaimer:** all outputs labeled as AI-assisted drafts.  
-- **Stack freeze (Week 2 roadmap):** Python 3.10+, PyTorch, FastAPI, modular `pipeline/` layout, web frontend TBD (React or equivalent).  
+- **Stack (decided and implemented):** Python 3.10+, PyTorch + torchvision, timm and open_clip for pretrained backbones, scikit-learn for classical baselines, config-driven `pipeline/` layout.  
+- **Stack (planned, not yet implemented):** FastAPI backend, SQLite/PostgreSQL; web frontend still open (TBD-1).  
+- **Data quality:** training splits must remove exact and near-duplicate images (perceptual hash) and drop images filed under conflicting labels, so that copies cannot appear in both training and test sets.  
 - **Licensing:** open-source models and libraries must comply with their licenses (no clinical device claims).
 
 ### 2.6 User Documentation
@@ -211,7 +222,8 @@ The product does not integrate with hospital information systems in Version 1.0.
 | General surgery / ER clinicians with burn exposure | Domain workflow, trust boundaries | 4 (2 consultants, 2 MOs/residents) |
 | Medical or nursing students (clinical rotations) | Usability, learning use cases | 16 (survey) + 4 (interviews) |
 | Academic supervisors (Dr. Asad Mehmood, Dr. Hanif) | Scope, ethics, realistic labels | 2 scoping sessions |
-| Project team (developers) | Technical feasibility filtering | 2 (interview synthesis only) |
+
+The project team analysed the results and filtered requirements for technical feasibility; it is not counted as a stakeholder group.
 
 Recruitment ran **18 October – 12 November 2026** via supervisor networks and clinical-year student groups. **n = 24** questionnaire responses and **n = 8** interviews were completed. Full tables are in [`Requirements_Elicitation_Results.md`](Requirements_Elicitation_Results.md). No patient-identifying data was collected.
 
@@ -326,13 +338,15 @@ Priorities in §4 and §5 reflect MoSCoW outcomes aligned with the 14-week roadm
 
 | Software | Version (min.) | Purpose |
 |----------|----------------|---------|
-| Python | 3.10+ | Backend and pipeline |
-| PyTorch | 2.x | Model training and inference |
-| FastAPI | 0.100+ | REST API |
-| Uvicorn | 0.23+ | ASGI server |
-| SQLAlchemy | 2.x | ORM |
-| SQLite / PostgreSQL | 3.42 / 14+ | Persistence |
-| torchvision | matching PyTorch | Transforms and backbones |
+| Python | 3.10+ | Backend and pipeline (implemented) |
+| PyTorch | 2.x | Model training and inference (implemented) |
+| torchvision | matching PyTorch | Transforms and CNN backbones (implemented) |
+| timm / open_clip | 1.0+ / 2.24+ | DINOv2, CLIP and BiomedCLIP backbones (implemented) |
+| scikit-learn, scikit-image, imagehash | 1.3+ / 0.22+ / 4.3+ | Classical baseline, features, near-duplicate removal (implemented) |
+| FastAPI | 0.100+ | REST API (planned) |
+| Uvicorn | 0.23+ | ASGI server (planned) |
+| SQLAlchemy | 2.x | ORM (planned) |
+| SQLite / PostgreSQL | 3.42 / 14+ | Persistence (planned) |
 
 **Pipeline integration:** backend invokes `run_pipeline.py` modules or loads `best.pt` checkpoints from `runs/` with version metadata in responses.
 
@@ -375,12 +389,16 @@ Users provide a burn image for analysis.
 **4.2.1 Description**  
 Estimate burn degree/type from the image (labels aligned to training set: `first`, `second`, `third` unless gold labels specify otherwise).
 
+**Current baseline model:** fine-tuned **DINOv2 ViT-S/14** (21.6M parameters), selected from seven fine-tuned backbones by mean validation macro-F1 over three seeds on the deduplicated last-databurn split (`../results/benchmark_finetune.md`). Test macro-F1 0.715 ± 0.045 on 165 images with web folder labels; this is not a clinical accuracy.
+
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-2.1 | System shall output a **degree class** and **confidence score** (softmax probability). | High |
 | FR-2.2 | System shall record **model name, checkpoint path, and dataset manifest** used for inference. | High |
-| FR-2.3 | System shall support retraining via manifest-based configs (`classify_last_databurn.yaml`, `classify_gold.example.yaml`) without code changes. | High |
+| FR-2.3 | System shall support retraining via manifest-based configs (`classify_last_databurn_dedup.yaml`, `classify_gold.example.yaml`, `benchmark_finetune.yaml`) without code changes. | High |
 | FR-2.4 | System shall not present BIP_US graft/non-graft results as three-class degree without explicit relabeling. | High |
+| FR-2.5 | Model selection shall use the **validation** split only; the test split shall be scored once per run and never used to choose a model. | High |
+| FR-2.6 | Classifier performance shall be reported per class, including **third-degree recall**, alongside macro-F1. | Medium |
 
 ### 4.3 Burn Segmentation
 
@@ -454,6 +472,22 @@ Draft clinical-style text from structured fields only.
 | FR-9.2 | System shall persist **metrics.json**-style metadata for training runs under `runs/`. | High |
 | FR-9.3 | System shall log errors with stack traces server-side; user sees sanitized messages. | High |
 
+### 4.10 Stimulus/Response Sequences
+
+IEEE 830 lists stimulus/response sequences per feature; they are collected here so each feature table stays short.
+
+| Feature | User action (stimulus) | System response |
+|---------|------------------------|-----------------|
+| 4.1 Upload | Selects an image and submits | Validates type, size and resolution; stores it under a UUID; returns `assessment_id`, or an error naming the problem |
+| 4.2 Classification | Submission accepted | Runs the classifier; returns degree, per-class probabilities, and model version |
+| 4.3 Segmentation | Classification complete | Returns a binary mask, pixel count, and image-area percentage; UI shows the overlay |
+| 4.4 Severity | Mask and degree available | Applies the documented formula; shows the score next to its inputs |
+| 4.5 Recovery | Selects a prior visit with the same `wound_id` | Computes relative area change and trend label; refuses if the visits are not linked |
+| 4.6 Reporting | Opens the report screen | Shows filled fields and a draft marked "requires human review"; on edit and save, stores a new report revision |
+| 4.7 Safety | First use of the system | Shows the disclaimer; blocks assessment until it is acknowledged; logs report acceptance |
+| 4.8 History | Opens a wound record | Lists its assessments by date; exports a summary on request |
+| 4.9 Orchestration | Any stage fails | Stops later stages that depend on it, keeps completed results with a warning, logs the error server-side, shows a sanitised message |
+
 ### Functional Requirements Summary Table
 
 | FR | Summary | Priority | Dependencies |
@@ -476,7 +510,7 @@ Draft clinical-style text from structured fields only.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| NFR-1.1 | End-to-end assessment (CPU demo): target **≤ 120 s**, max **180 s** before timeout. | Medium |
+| NFR-1.1 | End-to-end assessment (CPU demo): target **≤ 120 s**, max **180 s** before timeout. Basis: the selected classifier measured about 33 ms per image on 4 CPU threads; the budget leaves room for segmentation and report drafting, which are not yet measured. | Medium |
 | NFR-1.2 | API health and history endpoints: **≤ 1 s** p95 under demo load. | Medium |
 | NFR-1.3 | Support **≥ 3 concurrent** assessment jobs with queueing beyond that. | Low |
 | NFR-1.4 | Image upload up to 15 MB on 5 Mbps: **≤ 30 s**. | Medium |
@@ -504,7 +538,7 @@ Draft clinical-style text from structured fields only.
 | ID | Attribute | Requirement |
 |----|-----------|-------------|
 | NFR-4.1 | **Maintainability** | Modular `pipeline/` and API layers; config-driven training. |
-| NFR-4.2 | **Reliability** | Pipeline success rate ≥ 90% on valid test images (evaluation metric). |
+| NFR-4.2 | **Reliability** | Pipeline returns a complete result (class, mask, severity) without error for ≥ 90% of valid test images. Test: run the full pipeline over the held-out test split and count error-free completions. |
 | NFR-4.3 | **Usability** | New evaluator completes one assessment within **10 minutes** after onboarding (usability test). |
 | NFR-4.4 | **Explainability** | UI shows mask, degree, formula inputs, and model version. |
 | NFR-4.5 | **Reproducibility** | Frozen splits (`manifest.csv`) and `config.snapshot.yaml` per training run. |
@@ -612,13 +646,103 @@ Draft clinical-style text from structured fields only.
 
 | ID | Topic | Resolution target |
 |----|-------|-------------------|
-| TBD-1 | Final web frontend framework (React vs. alternative) | Week 2 stack freeze |
+| TBD-1 | Web frontend framework and backend confirmation (FastAPI planned, not implemented) | Before API work (issues #28–41) |
 | TBD-2 | Exact severity formula weights | Week 6 + supervisor sign-off |
 | TBD-3 | VLM model selection | Week 9 |
-| ~~TBD-4~~ | Survey statistics | **Closed:** n = 24; see `Requirements_Elicitation_Results.md` |
+| TBD-4 | Survey statistics | Recorded (n = 24, see `Requirements_Elicitation_Results.md`); verification against raw export tracked as TBD-7 |
 | TBD-5 | Production hosting (GIKI server vs. cloud) | Week 14 |
 | TBD-6 | Authentication mechanism for multi-evaluator demo | Week 11 |
+| TBD-7 | Attach the anonymised survey export and interview notes; recompute every §2.8 figure from them and correct any mismatch | Before SRS submission |
+| TBD-8 | Segmentation model and mask source (binary burn mask from Roboflow polygon sets) | Week 5 |
+| ~~TBD-9~~ | Classification backbone | **Closed:** fine-tuned DINOv2 ViT-S/14 (`../results/benchmark_finetune.md`) |
 
 ---
 
-*End of Software Requirements Specification — Version 1.0*
+## Appendix E: Analysis Models
+
+The diagrams are written in Mermaid so they render on GitHub; export them as images when moving the SRS into the Word template.
+
+### E.1 Use-case model
+
+```mermaid
+flowchart LR
+    C([Clinician / evaluator])
+    S([Supervised student])
+    A([Administrator])
+    C --> U1[Upload burn image]
+    C --> U2[View degree, mask, severity]
+    C --> U3[Compare two visits of one wound]
+    C --> U4[Review and edit draft report]
+    C --> U5[Browse wound history]
+    S --> U1
+    S --> U2
+    A --> U6[Update model weights and configs]
+    A --> U7[Review logs and retention]
+```
+
+### E.2 Data-flow diagram (level 1)
+
+```mermaid
+flowchart TD
+    IMG[/Burn image + optional wound_id/] --> P1[1. Validate and preprocess]
+    P1 --> P2[2. Classify degree]
+    P1 --> P3[3. Segment burn region]
+    P2 --> P4[4. Severity formula]
+    P3 --> P4
+    P3 --> P5[5. Recovery comparison]
+    DB[(Assessment store)] --> P5
+    P4 --> P6[6. Report fields + draft text]
+    P5 --> P6
+    P6 --> R[/Results and draft report for human review/]
+    P2 --> DB
+    P3 --> DB
+    P4 --> DB
+    P6 --> DB
+```
+
+### E.3 Entity-relationship model (minimum, from §6.1)
+
+```mermaid
+erDiagram
+    WOUND ||--o{ VISIT : has
+    VISIT ||--|| ASSESSMENT : produces
+    ASSESSMENT }o--|| MODEL_RUN : "uses model"
+    ASSESSMENT ||--o{ REPORT_REVISION : has
+    WOUND {
+        string wound_id PK "pseudonymous"
+        date created
+    }
+    VISIT {
+        string visit_id PK
+        string wound_id FK
+        datetime taken_at
+        string image_path
+    }
+    ASSESSMENT {
+        string assessment_id PK
+        string visit_id FK
+        string degree
+        float confidence
+        int mask_pixels
+        float area_percent
+        float severity
+        string model_run_id FK
+    }
+    MODEL_RUN {
+        string model_run_id PK
+        string backbone
+        string checkpoint
+        string manifest
+    }
+    REPORT_REVISION {
+        string revision_id PK
+        string assessment_id FK
+        text body
+        bool accepted_by_reviewer
+        datetime saved_at
+    }
+```
+
+---
+
+*End of Software Requirements Specification — Version 1.1*
