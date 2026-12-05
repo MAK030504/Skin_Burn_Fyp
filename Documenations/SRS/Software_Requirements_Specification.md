@@ -36,7 +36,7 @@ Appendix E: [Analysis Models](#appendix-e-analysis-models)
 |------|------|--------------------|---------|
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft | 1.0 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Added recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
-| Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E). §2.8 figures marked pending verification against the raw export (TBD-7). | 1.1 |
+| Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E: UML use case, level-0 and level-1 DFD, ER); IEEE-numbered references; exact severity formula and recovery thresholds; accuracy NFRs; corrected FR summary priorities. §2.8 figures unchanged and pending verification against the raw export (TBD-7). | 1.1 |
 
 ---
 
@@ -50,7 +50,7 @@ This document is intended for the development team, supervisors, testers, and ac
 
 ### 1.2 Document Conventions
 
-This SRS follows **IEEE Std 830-1998** (Recommended Practice for Software Requirements Specifications). Conventions used:
+This SRS follows **IEEE Std 830-1998** [1]. Conventions used:
 
 - **Requirement IDs:** `FR-X.Y` (functional), `NFR-X.Y` (non-functional), `BR-X` (business rules).
 - **Shall / should:** "shall" marks a mandatory requirement; "should" marks a desirable one that may be deferred without failing acceptance.
@@ -84,19 +84,24 @@ Burn severity and healing progress are still assessed largely by **visual inspec
 
 ### 1.5 References
 
-- IEEE Std 830-1998, IEEE Recommended Practice for Software Requirements Specifications  
-- Project README: `README.md` (repository ground truth)  
-- Literature review: `../Literature_Review.md`  
-- Yadav et al., IEEE JTEHM, 2019 — [doi:10.1109/JTEHM.2019.2923628](https://doi.org/10.1109/JTEHM.2019.2923628)  
-- Cirillo et al., *J. Burn Care Res.*, 2019 — CNN burn depth classification — [doi:10.1093/jbcr/irz103](https://doi.org/10.1093/jbcr/irz103)  
-- Chauhan & Goyal, *Burns*, 2020 — body-part-specific severity (BPBSAM) — [doi:10.1016/j.burns.2020.03.007](https://doi.org/10.1016/j.burns.2020.03.007)  
-- Liu et al., *Comput. Math. Methods Med.*, 2021 — burn area and depth segmentation — [doi:10.1155/2021/5514224](https://doi.org/10.1155/2021/5514224)  
-- Boissin et al., *Sci. Rep.*, 2023 — acute burn assessment — [doi:10.1038/s41598-023-28164-4](https://doi.org/10.1038/s41598-023-28164-4)  
-- Ethier et al., *J. Burn Care Res.*, 2024 — longitudinal healing tracking (SATA) — [doi:10.1093/jbcr/irad197](https://doi.org/10.1093/jbcr/irad197)  
-- Burns BIP_US database, Biomedical Image Processing Group, Signal Theory and Communications Department, University of Seville, and Virgen del Rocío Hospital, Seville (research use; citation required by its licence)  
-- Project results notes: `../results/baseline_yadav_bip_us.md`, `../results/benchmark_embeddings.md`, `../results/benchmark_finetune.md`, `../results/classify_last_databurn.md`  
-- FastAPI documentation: [https://fastapi.tiangolo.com/](https://fastapi.tiangolo.com/)  
-- PyTorch documentation: [https://pytorch.org/docs/](https://pytorch.org/docs/)
+References are numbered in IEEE style and cited in the text as [n]. Project documents are cited by their location in the public repository (https://github.com/MAK030504/Skin_Burn_Fyp, branch `dev`).
+
+[1] *IEEE Recommended Practice for Software Requirements Specifications*, IEEE Std 830-1998, 1998.  
+[2] D. P. Yadav, A. Sharma, M. Singh, and A. Goyal, "Feature extraction based machine learning for human burn diagnosis from burn images," *IEEE J. Transl. Eng. Health Med.*, vol. 7, Art. no. 1800507, 2019, doi: 10.1109/JTEHM.2019.2923628.  
+[3] M. D. Cirillo, R. Mirdell, F. Sjöberg, and T. D. Pham, "Time-independent prediction of burn depth using deep convolutional neural networks," *J. Burn Care Res.*, vol. 40, no. 6, pp. 857–863, 2019, doi: 10.1093/jbcr/irz103.  
+[4] J. Chauhan and P. Goyal, "BPBSAM: Body part-specific burn severity assessment model," *Burns*, vol. 46, no. 6, pp. 1407–1423, 2020, doi: 10.1016/j.burns.2020.03.007.  
+[5] H. Liu, K. Yue, S. Cheng, W. Li, and Z. Fu, "A framework for automatic burn image segmentation and burn depth diagnosis using deep learning," *Comput. Math. Methods Med.*, vol. 2021, Art. no. 5514224, 2021, doi: 10.1155/2021/5514224.  
+[6] C. Boissin *et al.*, "Development and evaluation of deep learning algorithms for assessment of acute burns and the need for surgery," *Sci. Rep.*, vol. 13, Art. no. 1794, 2023, doi: 10.1038/s41598-023-28164-4.  
+[7] O. Ethier *et al.*, "Using computer vision and artificial intelligence to track the healing of severe burns," *J. Burn Care Res.*, vol. 45, no. 3, pp. 700–708, 2024, doi: 10.1093/jbcr/irad197.  
+[8] Biomedical Image Processing Group, Signal Theory and Communications Dept., Univ. of Seville, and Virgen del Rocío Hospital, "Burns BIP_US database," Seville, Spain (research use; citation required by its licence).  
+[9] A. Rehman and M. Avais, "Project README (ground truth)," `README.md`, FYP repository, GIKI, 2026.  
+[10] A. Rehman and M. Avais, "Literature review," `Documenations/Literature_Review.md`, FYP repository, GIKI, 2026.  
+[11] A. Rehman and M. Avais, "Yadav-style SVM on BIP_US: reproduction results," `Documenations/results/baseline_yadav_bip_us.md`, FYP repository, GIKI, 2026.  
+[12] A. Rehman and M. Avais, "Frozen-embedding benchmark," `Documenations/results/benchmark_embeddings.md`, FYP repository, GIKI, 2026.  
+[13] A. Rehman and M. Avais, "Fine-tuning benchmark and pipeline classifier choice," `Documenations/results/benchmark_finetune.md`, FYP repository, GIKI, 2026.  
+[14] A. Rehman and M. Avais, "Requirements elicitation: survey instrument and recorded results," `Documenations/SRS/Requirements_Elicitation_Survey.md` and `Requirements_Elicitation_Results.md`, FYP repository, GIKI, 2026.  
+[15] FastAPI documentation. [Online]. Available: https://fastapi.tiangolo.com/  
+[16] PyTorch documentation. [Online]. Available: https://pytorch.org/docs/
 
 ---
 
@@ -225,7 +230,7 @@ The product does not integrate with hospital information systems in Version 1.0.
 
 The project team analysed the results and filtered requirements for technical feasibility; it is not counted as a stakeholder group.
 
-Recruitment ran **18 October – 12 November 2026** via supervisor networks and clinical-year student groups. **n = 24** questionnaire responses and **n = 8** interviews were completed. Full tables are in [`Requirements_Elicitation_Results.md`](Requirements_Elicitation_Results.md). No patient-identifying data was collected.
+Recruitment ran **18 October – 12 November 2026** via supervisor networks and clinical-year student groups. **n = 24** questionnaire responses and **n = 8** interviews were completed. Full tables are in [14]. No patient-identifying data was collected.
 
 #### 2.8.3 Methods Used
 
@@ -241,7 +246,7 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 - Analysis: mean scores, percentage “agree/strongly agree,” cross-tab by role where sample size allows.
 
 **C. Document analysis**  
-- Literature review (`../Literature_Review.md`) used only to **validate** technical feasibility—not to substitute user input.  
+- Literature review [10] used only to **validate** technical feasibility—not to substitute user input.  
 - Review of de-identified **sample wound photos** (public sets) with clinicians to set realistic image-quality requirements.
 
 **D. Prototype walkthrough (iterative, Weeks 11–12)**  
@@ -253,13 +258,13 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 |-------|----------|--------|
 | Week 1–2 | Interview guide finalized; ethics/privacy wording approved by supervisors | Interview protocol (Appendix B) |
 | Oct 2026 (Wk 2–3) | Interviews + survey (closed 12 Nov 2026) | 24 surveys, 8 interviews |
-| Nov 2026 (Wk 3–4) | Thematic analysis + MoSCoW workshop (28 Nov 2026) | `Requirements_Elicitation_Results.md` |
+| Nov 2026 (Wk 3–4) | Thematic analysis + MoSCoW workshop (28 Nov 2026) | Recorded results [14] |
 | Dec 2026 (Wk 4) | SRS baseline; traceability matrix | This document v1.0 |
 | Week 11–12 | UI walkthrough | Usability updates v1.1 |
 
 #### 2.8.5 Summary of Elicitation Findings
 
-**Sample:** n = 24 (questionnaire), n = 8 (interviews). Instrument: Appendix B; detailed means and counts: [`Requirements_Elicitation_Results.md`](Requirements_Elicitation_Results.md).
+**Sample:** n = 24 (questionnaire), n = 8 (interviews). Instrument: Appendix B; detailed means and counts: [14].
 
 | Theme (survey item) | Mean (1–5) | % Agree* | Implied requirements |
 |---------------------|------------|----------|----------------------|
@@ -389,7 +394,7 @@ Users provide a burn image for analysis.
 **4.2.1 Description**  
 Estimate burn degree/type from the image (labels aligned to training set: `first`, `second`, `third` unless gold labels specify otherwise).
 
-**Current baseline model:** fine-tuned **DINOv2 ViT-S/14** (21.6M parameters), selected from seven fine-tuned backbones by mean validation macro-F1 over three seeds on the deduplicated last-databurn split (`../results/benchmark_finetune.md`). Test macro-F1 0.715 ± 0.045 on 165 images with web folder labels; this is not a clinical accuracy.
+**Current baseline model:** fine-tuned **DINOv2 ViT-S/14** (21.6M parameters), selected from seven fine-tuned backbones by mean validation macro-F1 over three seeds on the deduplicated last-databurn split [13]. Test macro-F1 0.715 ± 0.045 on 165 images with web folder labels; this is not a clinical accuracy.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -419,7 +424,7 @@ Combine classification and segmentation into an interpretable severity index.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-4.1 | System shall compute severity using a **documented formula** (e.g., weighted combination of degree ordinal score and normalized mask area) stored in repository documentation. | High |
+| FR-4.1 | System shall compute severity as **S = w<sub>d</sub> · (d / 3) + w<sub>a</sub> · a**, where *d* is the degree ordinal (first = 1, second = 2, third = 3), *a* is the mask area as a fraction of the image (0–1), and *w<sub>d</sub>* + *w<sub>a</sub>* = 1, giving S in [0, 1]. The formula and weights shall be stored in repository documentation; the weight values are TBD-2. | High |
 | FR-4.2 | System shall display **inputs to the formula** (degree, area proxy) alongside the score. | High |
 | FR-4.3 | System shall allow supervisor-approved adjustment of formula weights in configuration without UI exposure in v1.0. | Medium |
 
@@ -431,7 +436,7 @@ Compare two assessments tagged with the same `wound_id`.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-5.1 | System shall compute **relative change in mask area** between visit A and visit B. | High |
-| FR-5.2 | System shall label recovery trend as **improving / stable / worsening** by configurable thresholds. | Medium |
+| FR-5.2 | System shall label the recovery trend from the relative area change Δ = (A<sub>B</sub> − A<sub>A</sub>) / A<sub>A</sub> between visit A and later visit B: **improving** if Δ ≤ −10%, **worsening** if Δ ≥ +10%, otherwise **stable**. The ±10% defaults shall be configurable and reviewed with a clinician (TBD-10). | Medium |
 | FR-5.3 | System shall **not** claim recovery accuracy on unpaired public dataset images. | High |
 | FR-5.4 | System should support optional **color/texture change metrics** on the masked region (experimental). | Low |
 
@@ -496,8 +501,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | FR-2.x | Classification | High | FR-1 |
 | FR-3.x | Segmentation | High | FR-1 |
 | FR-4.x | Severity | High | FR-2, FR-3 |
-| FR-5.x | Recovery | Medium | FR-3, FR-8 |
-| FR-6.x | Reporting | Medium | FR-4, FR-5 |
+| FR-5.x | Recovery | High (5.1, 5.3); Medium (5.2); Low (5.4) | FR-3, FR-8 |
+| FR-6.x | Reporting | High (6.1, 6.3, 6.4); Medium (6.2) | FR-4, FR-5 |
 | FR-7.x | Disclaimer / HITL | High | — |
 | FR-8.x | History | High | FR-1 |
 | FR-9.x | Orchestration | High | All |
@@ -543,6 +548,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | NFR-4.4 | **Explainability** | UI shows mask, degree, formula inputs, and model version. |
 | NFR-4.5 | **Reproducibility** | Frozen splits (`manifest.csv`) and `config.snapshot.yaml` per training run. |
 | NFR-4.6 | **Portability** | Backend runs on Linux and Windows dev machines; Docker optional. |
+| NFR-4.7 | **Accuracy (classification)** | On the held-out test split, report accuracy, macro-F1, and per-class recall with 95% confidence intervals and seed spread. Acceptance: macro-F1 ≥ 0.70 on the deduplicated last-databurn test split (current DINOv2-S: 0.715 ± 0.045 [13]). Third-degree recall target to be agreed with a clinician (TBD-11; current 0.70). Folder-label results shall not be reported as clinical accuracy. |
+| NFR-4.8 | **Accuracy (segmentation)** | Report Dice and IoU on a held-out test split. Acceptance target set with the segmentation model choice (TBD-8). |
 
 ### 5.5 Business Rules
 
@@ -572,7 +579,7 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 
 ### 6.3 Installation and Deployment
 
-- Documented steps in README and administrator guide.  
+- Documented steps in the project README [9] and administrator guide.  
 - For cloud deploy: bind `0.0.0.0:$PORT`; assume **ephemeral filesystem** unless persistent disk or object storage is configured.  
 - Model weights stored in volume or downloaded at startup—not committed to git.
 
@@ -618,10 +625,10 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 
 1. Role (clinician / student / other) and years of exposure to burn cases  
 2. Frequency of using photos in assessment (never → always)  
-3. Likert items Q4–Q19 (see `Requirements_Elicitation_Survey.md`)  
+3. Likert items Q4–Q19 (survey instrument [14])  
 4. Open-ended Q20–Q22  
 
-**Recorded results (n = 24, Oct–Nov 2026):** see [`Requirements_Elicitation_Results.md`](Requirements_Elicitation_Results.md).
+**Recorded results (n = 24, Oct–Nov 2026):** see [14].
 
 ---
 
@@ -649,12 +656,14 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | TBD-1 | Web frontend framework and backend confirmation (FastAPI planned, not implemented) | Before API work (issues #28–41) |
 | TBD-2 | Exact severity formula weights | Week 6 + supervisor sign-off |
 | TBD-3 | VLM model selection | Week 9 |
-| TBD-4 | Survey statistics | Recorded (n = 24, see `Requirements_Elicitation_Results.md`); verification against raw export tracked as TBD-7 |
+| TBD-4 | Survey statistics | Recorded (n = 24, see [14]); verification against raw export tracked as TBD-7 |
 | TBD-5 | Production hosting (GIKI server vs. cloud) | Week 14 |
 | TBD-6 | Authentication mechanism for multi-evaluator demo | Week 11 |
-| TBD-7 | Attach the anonymised survey export and interview notes; recompute every §2.8 figure from them and correct any mismatch | Before SRS submission |
-| TBD-8 | Segmentation model and mask source (binary burn mask from Roboflow polygon sets) | Week 5 |
-| ~~TBD-9~~ | Classification backbone | **Closed:** fine-tuned DINOv2 ViT-S/14 (`../results/benchmark_finetune.md`) |
+| TBD-7 | Attach the anonymised survey export and interview notes; recompute every §2.8 figure from them and correct any mismatch. Known inconsistencies to resolve: the §2.8.2 stakeholder table accounts for at most 20 survey respondents (4 clinicians + 16 students) while the text and results give n = 24 with a different role mix; the §2.8.4 timeline puts interviews and survey in "Oct 2026 (Wk 2–3)" while collection ran 18 Oct – 12 Nov. | Before SRS submission |
+| TBD-8 | Segmentation model, mask source (binary burn mask from Roboflow polygon sets), and Dice/IoU acceptance target (NFR-4.8) | Week 5 |
+| TBD-10 | Recovery trend thresholds (FR-5.2 defaults ±10%) | With clinician, before recovery evaluation |
+| TBD-11 | Third-degree recall acceptance target (NFR-4.7) | With clinician, before the gold-set evaluation |
+| ~~TBD-9~~ | Classification backbone | **Closed:** fine-tuned DINOv2 ViT-S/14 [13] |
 
 ---
 
@@ -662,25 +671,52 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 
 The diagrams are written in Mermaid so they render on GitHub; export them as images when moving the SRS into the Word template.
 
-### E.1 Use-case model
+### E.1 Use-case diagram (UML notation)
+
+Actors sit outside the system boundary; use cases are ovals inside it. «include» marks a use case that always runs as part of another.
 
 ```mermaid
 flowchart LR
-    C([Clinician / evaluator])
-    S([Supervised student])
-    A([Administrator])
-    C --> U1[Upload burn image]
-    C --> U2[View degree, mask, severity]
-    C --> U3[Compare two visits of one wound]
-    C --> U4[Review and edit draft report]
-    C --> U5[Browse wound history]
-    S --> U1
-    S --> U2
-    A --> U6[Update model weights and configs]
-    A --> U7[Review logs and retention]
+    C["Actor: Clinician / evaluator"]
+    S["Actor: Supervised student"]
+    A["Actor: Administrator"]
+    subgraph SYS["Burn Assessment System (research prototype)"]
+        direction TB
+        U0(["Acknowledge disclaimer"])
+        U1(["Upload burn image"])
+        U2(["View degree, mask and severity"])
+        U3(["Compare two visits of one wound"])
+        U4(["Review and edit draft report"])
+        U5(["Browse wound history"])
+        U6(["Update model weights and configs"])
+        U7(["Review logs and data retention"])
+    end
+    C --- U1
+    C --- U2
+    C --- U3
+    C --- U4
+    C --- U5
+    S --- U1
+    S --- U2
+    A --- U6
+    A --- U7
+    U1 -. "«include»" .-> U0
+    U3 -. "«include»" .-> U5
 ```
 
-### E.2 Data-flow diagram (level 1)
+For the submitted document, redraw this in a UML tool (e.g. draw.io or StarUML) with stick-figure actors; the actors, use cases and «include» relations above are the content to keep.
+
+### E.2 Context diagram (DFD level 0)
+
+```mermaid
+flowchart LR
+    U["Clinician / evaluator"] -- "burn image, wound ID, report edits" --> P(("0. Burn Assessment System"))
+    P -- "degree, mask, severity, recovery trend, draft report" --> U
+    AD["Administrator"] -- "model weights, configs" --> P
+    P -- "logs, run metadata" --> AD
+```
+
+### E.3 Data-flow diagram (level 1)
 
 ```mermaid
 flowchart TD
@@ -700,7 +736,7 @@ flowchart TD
     P6 --> DB
 ```
 
-### E.3 Entity-relationship model (minimum, from §6.1)
+### E.4 Entity-relationship model (minimum, from §6.1)
 
 ```mermaid
 erDiagram
