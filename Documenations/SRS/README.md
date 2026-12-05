@@ -8,6 +8,7 @@ IEEE-style requirements package for the **AI-Based Burn Severity Assessment and 
 | [Requirements_Elicitation_Survey.md](Requirements_Elicitation_Survey.md) | Survey instrument (Sections A–E) |
 | [Requirements_Elicitation_Results.md](Requirements_Elicitation_Results.md) | Recorded results: n=24 survey, n=8 interviews (Oct–Nov 2026) |
 | `srs_template-ieee (official) (1) (2).doc` | Department IEEE SRS Word template (copy final SRS here for submission) |
+| [Appendix_E_redraw_checklist.md](Appendix_E_redraw_checklist.md) | Sync Google Doc PNG figures with Appendix E Mermaid |
 
 **Project ground truth:** repository root [README.md](../../README.md).
 
