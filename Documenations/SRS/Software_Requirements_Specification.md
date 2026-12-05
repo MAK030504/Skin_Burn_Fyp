@@ -34,8 +34,7 @@ Appendix E: [Analysis Models](#appendix-e-analysis-models)
 
 | Name | Date | Reason for Changes | Version |
 |------|------|--------------------|---------|
-| Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft | 1.0 |
-| Abdur Rehman, Mustafa Avais | Dec 2026 | Added recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
+| Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft, including recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E: UML use case, level-0 and level-1 DFD, ER); IEEE-numbered references; exact severity formula and recovery thresholds; accuracy NFRs; corrected FR summary priorities. §2.8 figures unchanged and pending verification against the raw export (TBD-7). | 1.1 |
 
 ---
@@ -57,6 +56,7 @@ This SRS follows **IEEE Std 830-1998** [1]. Conventions used:
 - **Priority:** **High** (core prototype), **Medium** (important for evaluation), **Low** (desirable enhancement).
 - **Bold** indicates key system terms; *italic* indicates parameters and endpoints.
 - Parent requirements apply to sub-requirements unless stated otherwise.
+- **Targets** in the TBD list are tied to project milestones, not roadmap week numbers.
 
 ### 1.3 Intended Audience and Reading Suggestions
 
@@ -206,7 +206,7 @@ The product does not integrate with hospital information systems in Version 1.0.
 - Public datasets under `datasets/` and download scripts  
 - Supervisor-facilitated outreach for ethics-approved images and stakeholder access  
 - Third-party libraries: PyTorch, torchvision, FastAPI, Uvicorn, SQLAlchemy, imaging libraries  
-- Optional VLM weights (e.g., BLIP-family or equivalent) per Week 9–10 roadmap  
+- Optional VLM weights (e.g., BLIP-family or equivalent) selected in the reporting milestone (TBD-3)  
 
 ### 2.8 Requirements Elicitation and Gathering Methodology
 
@@ -249,7 +249,7 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 - Literature review [10] used only to **validate** technical feasibility—not to substitute user input.  
 - Review of de-identified **sample wound photos** (public sets) with clinicians to set realistic image-quality requirements.
 
-**D. Prototype walkthrough (iterative, Weeks 11–12)**  
+**D. Prototype walkthrough (iterative, during the UI build)**  
 - Think-aloud sessions on the web UI with 3–5 users to refine usability requirements (planned; feedback feeds FR-8.x and NFR-5.4).
 
 #### 2.8.4 Elicitation Timeline
@@ -260,7 +260,7 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 | Oct 2026 (Wk 2–3) | Interviews + survey (closed 12 Nov 2026) | 24 surveys, 8 interviews |
 | Nov 2026 (Wk 3–4) | Thematic analysis + MoSCoW workshop (28 Nov 2026) | Recorded results [14] |
 | Dec 2026 (Wk 4) | SRS baseline; traceability matrix | This document v1.0 |
-| Week 11–12 | UI walkthrough | Usability updates v1.1 |
+| During UI build | UI walkthrough | Usability updates in a later SRS revision |
 
 #### 2.8.5 Summary of Elicitation Findings
 
@@ -605,6 +605,13 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | **VLM** | Vision-language model for constrained report drafting. |
 | **HITL** | Human-in-the-loop: clinician reviews all consequential outputs. |
 | **Gold labels** | Clinician-reviewed degree labels in `datasets/gold/`. |
+| **Macro-F1** | Mean of the per-class F1 scores, so each class counts equally regardless of its size. |
+| **Recall (per class)** | Fraction of images of a class that the model labels as that class; third-degree recall is the share of third-degree burns not missed. |
+| **Dice / IoU** | Overlap between a predicted mask and the reference mask: Dice = 2 × overlap ÷ (predicted area + reference area); IoU = overlap ÷ union. |
+| **MoSCoW** | Prioritisation into Must, Should, Could and Won't have. |
+| **DINOv2** | Self-supervised vision transformer family (Meta AI); ViT-S/14 is the small variant used as the classifier. |
+| **Manifest** | CSV listing every image, its label and its train/validation/test split for one training run. |
+| **p95** | 95th-percentile latency: 95% of requests complete within this time. |
 
 ---
 
@@ -654,13 +661,13 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | ID | Topic | Resolution target |
 |----|-------|-------------------|
 | TBD-1 | Web frontend framework and backend confirmation (FastAPI planned, not implemented) | Before API work (issues #28–41) |
-| TBD-2 | Exact severity formula weights | Week 6 + supervisor sign-off |
-| TBD-3 | VLM model selection | Week 9 |
+| TBD-2 | Exact severity formula weights | When the segmentation model exists; supervisor sign-off |
+| TBD-3 | VLM model selection | Start of the reporting work (FR-6.x) |
 | TBD-4 | Survey statistics | Recorded (n = 24, see [14]); verification against raw export tracked as TBD-7 |
-| TBD-5 | Production hosting (GIKI server vs. cloud) | Week 14 |
-| TBD-6 | Authentication mechanism for multi-evaluator demo | Week 11 |
+| TBD-5 | Production hosting (GIKI server vs. cloud) | Before the final demo |
+| TBD-6 | Authentication mechanism for multi-evaluator demo | Start of the API work (issues #28–41) |
 | TBD-7 | Attach the anonymised survey export and interview notes; recompute every §2.8 figure from them and correct any mismatch. Known inconsistencies to resolve: the §2.8.2 stakeholder table accounts for at most 20 survey respondents (4 clinicians + 16 students) while the text and results give n = 24 with a different role mix; the §2.8.4 timeline puts interviews and survey in "Oct 2026 (Wk 2–3)" while collection ran 18 Oct – 12 Nov. | Before SRS submission |
-| TBD-8 | Segmentation model, mask source (binary burn mask from Roboflow polygon sets), and Dice/IoU acceptance target (NFR-4.8) | Week 5 |
+| TBD-8 | Segmentation model, mask source (binary burn mask from Roboflow polygon sets), and Dice/IoU acceptance target (NFR-4.8) | Start of segmentation work |
 | TBD-10 | Recovery trend thresholds (FR-5.2 defaults ±10%) | With clinician, before recovery evaluation |
 | TBD-11 | Third-degree recall acceptance target (NFR-4.7) | With clinician, before the gold-set evaluation |
 | ~~TBD-9~~ | Classification backbone | **Closed:** fine-tuned DINOv2 ViT-S/14 [13] |
