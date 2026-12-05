@@ -36,6 +36,7 @@ Appendix E: [Analysis Models](#appendix-e-analysis-models)
 |------|------|--------------------|---------|
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft, including recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E: UML use case, level-0 and level-1 DFD, ER); IEEE-numbered references; exact severity formula and recovery thresholds; accuracy NFRs; corrected FR summary priorities. §2.8 figures unchanged and pending verification against the raw export (TBD-7). | 1.1 |
+| Abdur Rehman, Mustafa Avais | Dec 2026 | Appendix E fixes: compare«include»history, runtime vs offline DFD, segment→classify inference order, recovery→report flow, ER wound_id; FR-9.1 and §4.10 aligned | 1.1 |
 
 ---
 
@@ -320,7 +321,7 @@ Priorities in §4 and §5 reflect MoSCoW outcomes aligned with the 14-week roadm
 
 1. **Login / demo gate (prototype):** simple evaluator login or shared demo token.  
 2. **New assessment:** upload image, optional wound/patient pseudonym ID, optional link to prior visit.  
-3. **Processing:** progress states (preprocess → classify → segment → score → report).  
+3. **Processing:** progress states (preprocess → segment → classify on masked region → severity → recovery if linked → report).  
 4. **Results:** original image, overlay mask, degree label, area %, severity score, confidence where available.  
 5. **Recovery view:** if prior visit selected—side-by-side images, area delta, trend indicator.  
 6. **Report review:** structured fields + editable draft text; explicit “Accepted by reviewer” checkbox.  
@@ -473,7 +474,7 @@ Draft clinical-style text from structured fields only.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-9.1 | System shall run pipeline stages in order: preprocess → classify → segment → severity → (recovery) → report. | High |
+| FR-9.1 | System shall run pipeline stages in order: preprocess → segment → classify (on the masked region) → severity → (recovery when a prior visit exists) → report. | High |
 | FR-9.2 | System shall persist **metrics.json**-style metadata for training runs under `runs/`. | High |
 | FR-9.3 | System shall log errors with stack traces server-side; user sees sanitized messages. | High |
 
@@ -484,8 +485,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | Feature | User action (stimulus) | System response |
 |---------|------------------------|-----------------|
 | 4.1 Upload | Selects an image and submits | Validates type, size and resolution; stores it under a UUID; returns `assessment_id`, or an error naming the problem |
-| 4.2 Classification | Submission accepted | Runs the classifier; returns degree, per-class probabilities, and model version |
-| 4.3 Segmentation | Classification complete | Returns a binary mask, pixel count, and image-area percentage; UI shows the overlay |
+| 4.3 Segmentation | Submission accepted | Returns a binary mask, pixel count, and image-area percentage; UI shows the overlay |
+| 4.2 Classification | Segmentation complete | Runs the classifier on the masked region; returns degree, per-class probabilities, and model version |
 | 4.4 Severity | Mask and degree available | Applies the documented formula; shows the score next to its inputs |
 | 4.5 Recovery | Selects a prior visit with the same `wound_id` | Computes relative area change and trend label; refuses if the visits are not linked |
 | 4.6 Reporting | Opens the report screen | Shows filled fields and a draft marked "requires human review"; on edit and save, stores a new report revision |
@@ -498,8 +499,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | FR | Summary | Priority | Dependencies |
 |----|---------|----------|--------------|
 | FR-1.x | Upload & validation | High | — |
-| FR-2.x | Classification | High | FR-1 |
 | FR-3.x | Segmentation | High | FR-1 |
+| FR-2.x | Classification | High | FR-3 |
 | FR-4.x | Severity | High | FR-2, FR-3 |
 | FR-5.x | Recovery | High (5.1, 5.3); Medium (5.2); Low (5.4) | FR-3, FR-8 |
 | FR-6.x | Reporting | High (6.1, 6.3, 6.4); Medium (6.2) | FR-4, FR-5 |
@@ -525,7 +526,7 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | NFR-2.1 | Failed model inference shall **not** return fabricated clinical values; return error state. | High |
-| NFR-2.2 | Partial failure (e.g., segmentation fails): user may still view classification with warning. | Medium |
+| NFR-2.2 | Partial failure (e.g., segmentation fails): degree-on-ROI and severity shall not run; user sees completed stages with warning, or a documented whole-image fallback if configured. | Medium |
 | NFR-2.3 | Temporary uploads deleted per retention policy (default **72 hours**) unless saved in assessment record. | High |
 
 ### 5.3 Security and Privacy Requirements
@@ -676,11 +677,11 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 
 ## Appendix E: Analysis Models
 
-The diagrams are written in Mermaid so they render on GitHub; export them as images when moving the SRS into the Word template.
+The diagrams are written in Mermaid so they render on GitHub; export them as images when moving the SRS into the Word template. After export, paste into the Google Doc / IEEE Word submission. See [`Appendix_E_redraw_checklist.md`](Appendix_E_redraw_checklist.md) for figure-by-figure sync notes.
 
 ### E.1 Use-case diagram (UML notation)
 
-Actors sit outside the system boundary; use cases are ovals inside it. «include» marks a use case that always runs as part of another.
+Actors sit outside the system boundary; use cases are ovals inside it. «include» marks a use case that always runs as part of another. **Compare two visits** «includes» **Browse wound history** because comparison requires selecting a prior visit for the same `wound_id`.
 
 ```mermaid
 flowchart LR
@@ -715,23 +716,30 @@ For the submitted document, redraw this in a UML tool (e.g. draw.io or StarUML) 
 
 ### E.2 Context diagram (DFD level 0)
 
+Runtime flows (solid lines) are what happens during a prototype assessment. The **dotted** flow is **offline model development** only (training on public datasets); it is not part of the live upload-to-report path.
+
 ```mermaid
 flowchart LR
-    U["Clinician / evaluator"] -- "burn image, wound ID, report edits" --> P(("0. Burn Assessment System"))
+    U["Clinician / evaluator"] -- "burn image, wound_id, report edits, acceptance" --> P(("0. Burn Severity Assessment and Recovery Monitoring System"))
     P -- "degree, mask, severity, recovery trend, draft report" --> U
-    AD["Administrator"] -- "model weights, configs" --> P
-    P -- "logs, run metadata" --> AD
+    ST["Supervised student"] -- "burn image" --> P
+    P -- "degree, mask, severity" --> ST
+    AD["Administrator"] -- "model weights, configs, retention settings" --> P
+    P -- "logs, run metrics" --> AD
+    DS["Public research datasets"] -. "training images and labels (offline development only)" .-> P
 ```
 
 ### E.3 Data-flow diagram (level 1)
 
+Inference order matches `Next_Steps.md` (segmentation mask, then degree classification on the burn region). Steps 5 and 6 both feed the report so **recovery trend** appears in FR-6.1 when a prior visit exists.
+
 ```mermaid
 flowchart TD
     IMG[/Burn image + optional wound_id/] --> P1[1. Validate and preprocess]
-    P1 --> P2[2. Classify degree]
-    P1 --> P3[3. Segment burn region]
-    P2 --> P4[4. Severity formula]
-    P3 --> P4
+    P1 --> P3[2. Segment burn region]
+    P3 --> P2[3. Classify degree on masked region]
+    P3 --> P4[4. Severity formula]
+    P2 --> P4
     P3 --> P5[5. Recovery comparison]
     DB[(Assessment store)] --> P5
     P4 --> P6[6. Report fields + draft text]
@@ -745,6 +753,8 @@ flowchart TD
 
 ### E.4 Entity-relationship model (minimum, from §6.1)
 
+`wound_id` is the pseudonymous identifier (FR-8.2); it is not a separate attribute named “pseudonymous”.
+
 ```mermaid
 erDiagram
     WOUND ||--o{ VISIT : has
@@ -752,7 +762,7 @@ erDiagram
     ASSESSMENT }o--|| MODEL_RUN : "uses model"
     ASSESSMENT ||--o{ REPORT_REVISION : has
     WOUND {
-        string wound_id PK "pseudonymous"
+        string wound_id PK
         date created
     }
     VISIT {
