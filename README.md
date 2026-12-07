@@ -292,13 +292,22 @@ If a dataset has no follow-up images, **do not claim recovery-monitoring accurac
 
 ## 11. Current repository status
 
-This is still early. At the time this README was written:
+Updated December 2026. What exists in the repo today:
 
-- Title-defence slides and official roadmap exist under `Documenations/`.
-- Scope document exists (`SDP - Scope Document .docx`).
-- Public datasets have been downloaded into `datasets/`.
-- A first classification pipeline is in `pipeline/`. It trains a ResNet-18 on the Kaggle last-databurn degree folders (public folder labels). The same command retrains when clinician-reviewed labels replace that source. See [`pipeline/README.md`](pipeline/README.md).
-- Segmentation, severity, recovery, API, and UI are still ahead (Weeks 5–12).
+- **Documents:** title-defence slides, the official roadmap, and the scope document under `Documenations/`. The IEEE SRS (v1.1), survey instrument, and elicitation results are in `Documenations/SRS/`. Architecture and SRS diagrams are in `Documenations/Architecture_Diagram.md` and `tools/_srs_diagrams/`. A clickable 10-screen UI prototype is in `Documenations/UI/figma-prototype/`.
+- **Datasets:** public sets downloaded into `datasets/` (contents gitignored). See [`datasets/README.md`](datasets/README.md).
+- **Degree classification:** the trainer in `pipeline/` builds a frozen manifest split and writes `metrics.json` per run. See [`pipeline/README.md`](pipeline/README.md).
+- **Results recorded** in `Documenations/results/` (folder labels, not clinical accuracy):
+
+| Experiment | Data / task | Test result | Note |
+|---|---|---|---|
+| ResNet-18, first baseline | last-databurn, 1st/2nd/3rd degree (182 test) | acc. 0.632, macro-F1 0.616 | [`classify_last_databurn.md`](Documenations/results/classify_last_databurn.md) |
+| Yadav-style SVM reproduction | BIP_US, graft vs non-graft (74 test) | 0.8243 (61/74), matches the paper | [`baseline_yadav_bip_us.md`](Documenations/results/baseline_yadav_bip_us.md) |
+| Frozen-embedding benchmark | 5 backbones + zero-shot CLIP | zero-shot at or below chance | [`benchmark_embeddings.md`](Documenations/results/benchmark_embeddings.md) |
+| Fine-tuning benchmark, 7 backbones × 3 seeds | deduplicated last-databurn (165 test) | **DINOv2 ViT-S/14 selected**, macro-F1 0.715 ± 0.045 | [`benchmark_finetune.md`](Documenations/results/benchmark_finetune.md) |
+
+- **Pipeline classifier:** fine-tuned DINOv2 ViT-S/14, chosen by the rule fixed before the runs (highest mean validation macro-F1; among tied models, smallest then fastest). It is not the top test-set row; see the benchmark note.
+- **Still ahead:** mask audit and segmentation, the severity formula, retraining on the clinician-reviewed gold set, recovery comparison on real paired visits, VLM reporting, and the API and web UI. Build order: [`Documenations/Next_Steps.md`](Documenations/Next_Steps.md).
 
 If you clone this repo and expect a running web app immediately, you will not find one until those milestones land.
 
@@ -333,6 +342,7 @@ Skin_Burn_Fyp/
 ├── .gitignore
 ├── pipeline/                 ← degree-classification train / eval / predict
 │   ├── burnpipe/
+│   ├── baselines/            ← Yadav SVM, embedding and fine-tuning benchmarks
 │   └── configs/
 ├── run_pipeline.py
 ├── runs/                     ← training outputs (gitignored)
@@ -348,7 +358,11 @@ Skin_Burn_Fyp/
 ├── Documenations/            ← official FYP documents (folder name is historical)
 │   ├── FYP_Title_Defence.pptx
 │   ├── FYP_Roadmap.pdf
-│   └── SDP - Scope Document .docx
+│   ├── SDP - Scope Document .docx
+│   ├── SRS/                  ← IEEE SRS, survey, elicitation results
+│   ├── results/              ← recorded experiment results
+│   └── UI/figma-prototype/   ← clickable UI prototype
+├── scripts/                  ← Google Form and GitHub board setup scripts
 └── tools/                    ← diagram exports, PlantUML/7zip (see tools/README.md)
 ```
 
