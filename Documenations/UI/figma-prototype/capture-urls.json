@@ -1,0 +1,16 @@
+{
+  "fileKey": "PZYbembR6bfWuyZNdEE79z",
+  "promptId": "7c4e8f12-3a56-4b90-9c1d-2e8f4a6b1c03",
+  "screens": [
+    { "name": "01 — Login", "screen": "login", "captureId": "70941f4f-721f-47be-b413-2567e4f5d184" },
+    { "name": "02 — Disclaimer", "screen": "disclaimer", "captureId": "0db4be30-a10b-473c-9ca0-3521504d91aa" },
+    { "name": "03 — Dashboard", "screen": "dashboard", "captureId": "3fe72f22-0bd4-48c1-9c41-c310a12a1b90" },
+    { "name": "04 — New assessment", "screen": "new-assessment", "captureId": "4208889f-a228-4267-b55f-9caf4a80f9b9" },
+    { "name": "05 — Processing", "screen": "processing", "captureId": "ab00aec1-88d7-4752-ad7d-62f44f2826a6" },
+    { "name": "06 — Results", "screen": "results", "captureId": "5a0daed6-672c-4158-a76a-66f643224f87" },
+    { "name": "07 — Recovery compare", "screen": "recovery", "captureId": "PLACEHOLDER_RECOVERY" },
+    { "name": "08 — Report review", "screen": "report", "captureId": "PLACEHOLDER_REPORT" },
+    { "name": "09 — History", "screen": "history", "captureId": "PLACEHOLDER_HISTORY" },
+    { "name": "10 — Errors", "screen": "errors", "captureId": "PLACEHOLDER_ERRORS" }
+  ]
+}

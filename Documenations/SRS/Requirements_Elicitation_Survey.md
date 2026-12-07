@@ -68,9 +68,18 @@ Use this instrument for **requirements gathering** (Google Forms or paper). Resu
 
 ---
 
+## Google Form (live instrument)
+
+1. **Automated (recommended):** In [Google Apps Script](https://script.google.com/create), paste `scripts/create_elicitation_google_form.gs`, run **`createBurnSurvey`**, approve Forms/Drive access, then copy URLs from **Execution log**.
+2. **Manual:** Follow [`Requirements_Elicitation_Google_Form_Builder.md`](Requirements_Elicitation_Google_Form_Builder.md).
+
+A draft form may exist in your Drive from editor setup; delete it if you run the script (script creates a complete form).
+
+---
+
 ## Recorded results (project data, Oct–Nov 2026)
 
-Analysis is complete for **n = 24** respondents. Full means, role breakdown, interview themes, and open-ended coding:
+Analysis is complete for **n = 20** respondents. Full means, role breakdown, interview themes, and open-ended coding:
 
 → **[`Requirements_Elicitation_Results.md`](Requirements_Elicitation_Results.md)**
 

@@ -1,0 +1,39 @@
+@startuml Appendix_E1_Use_Case_Diagram
+' Paste at https://www.plantuml.com/plantuml/uml/ or use VS Code PlantUML extension
+' Export PNG/SVG for Google Doc figure E.1 (proper UML stick-figure actors)
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Clinician /\nevaluator" as Clinician
+actor "Supervised\nstudent" as Student
+actor Administrator as Admin
+
+rectangle "Burn Severity Assessment and\nRecovery Monitoring System\n(research prototype)" as System {
+
+  usecase "Acknowledge\ndisclaimer" as UC0
+  usecase "Upload\nburn image" as UC1
+  usecase "View degree,\nmask and severity" as UC2
+  usecase "Compare two visits\nof one wound" as UC3
+  usecase "Review and edit\ndraft report" as UC4
+  usecase "Browse\nwound history" as UC5
+  usecase "Update model\nweights and configs" as UC6
+  usecase "Review logs and\ndata retention" as UC7
+}
+
+Clinician --> UC1
+Clinician --> UC2
+Clinician --> UC3
+Clinician --> UC4
+Clinician --> UC5
+
+Student --> UC1
+Student --> UC2
+
+Admin --> UC6
+Admin --> UC7
+
+UC1 ..> UC0 : <<include>>
+UC3 ..> UC5 : <<include>>
+
+@enduml

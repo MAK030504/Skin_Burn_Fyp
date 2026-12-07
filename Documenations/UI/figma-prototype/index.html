@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Burn Assessment UI — FYP Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+  <aside id="demo-nav" class="demo-nav" aria-label="Screen picker for Figma export">
+    <p class="demo-nav__title">Screens</p>
+    <nav id="screen-links"></nav>
+  </aside>
+
+  <main id="app" class="app">
+    <section class="screen screen--active" data-screen="login" data-frame="01 — Login">
+      <div class="login-wrap">
+        <div class="login-card">
+          <header class="login-card__header">
+            <span class="logo" aria-hidden="true">◐</span>
+            <h1>Burn Severity Assessment</h1>
+            <p class="subtitle">Research prototype · GIKI FYP</p>
+          </header>
+          <form class="form" onsubmit="return false;">
+            <label class="field">
+              <span>Evaluator email</span>
+              <input type="email" placeholder="evaluator@giki.edu.pk" value="demo@research.local" />
+            </label>
+            <label class="field">
+              <span>Demo access token</span>
+              <input type="text" placeholder="Optional shared token" />
+            </label>
+            <button type="button" class="btn btn--primary btn--block" data-goto="dashboard">Sign in</button>
+          </form>
+          <p class="login-footnote">Not a medical device. For supervised research evaluation only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="disclaimer" data-frame="02 — Disclaimer">
+      <div class="shell">
+        <article class="modal-card modal-card--wide">
+          <h2>Research prototype disclaimer</h2>
+          <div class="prose">
+            <p>This system is a <strong>research prototype</strong>. It is <strong>not</strong> a regulated medical device and must not be used for diagnosis or treatment decisions in clinical care.</p>
+            <p>The system does <strong>not</strong> provide treatment, medication, or triage instructions.</p>
+            <p><strong>Human-in-the-loop</strong> — A qualified evaluator makes the final decision. AI outputs are advisory drafts only.</p>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="disclaimer-agree" />
+            <span>I understand and agree before my first assessment</span>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn--ghost" data-goto="login">Back</button>
+            <button type="button" class="btn btn--primary" id="disclaimer-continue" disabled data-goto="new-assessment">Continue</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="dashboard" data-frame="03 — Dashboard">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <div class="topbar__brand">
+            <span class="logo">◐</span>
+            <span>Burn Assessment</span>
+          </div>
+          <span class="badge badge--research">Research prototype</span>
+        </header>
+        <div class="dashboard-hero">
+          <h2>Evaluator dashboard</h2>
+          <p>Image-based burn classification, segmentation, severity, and recovery tracking.</p>
+          <div class="dashboard-cta">
+            <button type="button" class="btn btn--primary btn--lg" data-goto="disclaimer">New assessment</button>
+            <button type="button" class="btn btn--secondary btn--lg" data-goto="history">View history</button>
+          </div>
+        </div>
+        <div class="card-grid card-grid--3">
+          <article class="stat-card">
+            <p class="stat-card__label">Recent assessments</p>
+            <p class="stat-card__value">12</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-card__label">Active wounds tracked</p>
+            <p class="stat-card__value">4</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-card__label">Avg. pipeline time</p>
+            <p class="stat-card__value">~94 s</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="new-assessment" data-frame="04 — New assessment">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <button type="button" class="btn btn--ghost btn--sm" data-goto="dashboard">← Dashboard</button>
+          <span class="badge badge--research">Research prototype</span>
+        </header>
+        <div class="disclaimer-banner" role="note">
+          <strong>Non-diagnostic.</strong> Upload de-identified images only. Use pseudonymous wound IDs — no national ID or phone number.
+        </div>
+        <h2>New assessment</h2>
+        <div class="layout-split">
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/jpeg,image/png" hidden />
+            <p class="upload-zone__title">Drop burn image here</p>
+            <p class="upload-zone__hint">JPEG or PNG, max <strong>15 MB</strong></p>
+            <button type="button" class="btn btn--secondary" id="browse-btn">Browse files</button>
+            <p class="upload-zone__meta" id="upload-meta">No file selected</p>
+          </div>
+          <aside class="form-stack">
+            <label class="field">
+              <span>Pseudonymous wound ID <em>(optional)</em></span>
+              <input type="text" placeholder="e.g. WND-7f3a" value="WND-7f3a" />
+              <span class="field__hint">Links follow-up visits for the same wound</span>
+            </label>
+            <label class="field">
+              <span>Link to prior visit</span>
+              <select>
+                <option value="">None — first visit</option>
+                <option value="v1" selected>2026-11-28 · Second degree · 18.2% area</option>
+                <option value="v2">2026-11-20 · Second degree · 22.1% area</option>
+              </select>
+            </label>
+            <p class="field__hint">Linking a prior visit enables recovery comparison after processing.</p>
+            <button type="button" class="btn btn--primary btn--block" data-goto="processing">Start assessment</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="processing" data-frame="05 — Processing">
+      <div class="shell shell--narrow">
+        <h2>Running assessment pipeline</h2>
+        <p class="muted">Typical end-to-end time is about one to two minutes on the demo setup.</p>
+        <ol class="pipeline" id="pipeline-steps">
+          <li class="pipeline__step pipeline__step--done"><span>1</span> Preprocess</li>
+          <li class="pipeline__step pipeline__step--done"><span>2</span> Classify burn degree</li>
+          <li class="pipeline__step pipeline__step--active"><span>3</span> Segment burn region</li>
+          <li class="pipeline__step"><span>4</span> Compute severity</li>
+          <li class="pipeline__step"><span>5</span> Recovery (prior visit linked)</li>
+          <li class="pipeline__step"><span>6</span> Draft report</li>
+        </ol>
+        <div class="progress-bar" aria-hidden="true"><div class="progress-bar__fill" style="width: 48%"></div></div>
+        <button type="button" class="btn btn--primary" data-goto="results">View results (demo skip)</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="results" data-frame="06 — Results">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <button type="button" class="btn btn--ghost btn--sm" data-goto="new-assessment">← New</button>
+          <span class="mono">assessment_id: 8c4e-…-a91f</span>
+        </header>
+        <div class="disclaimer-banner"><strong>Research prototype</strong> — degree, mask, and formula inputs are shown for transparency.</div>
+        <h2>Assessment results</h2>
+        <div class="layout-results">
+          <figure class="image-panel">
+            <div class="image-panel__frame">
+              <img src="assets/k_burns_1.jpg" alt="Sample burn photograph" class="image-panel__img" />
+              <div class="image-panel__mask" aria-hidden="true"></div>
+            </div>
+            <label class="toggle-row">
+              <input type="checkbox" checked id="mask-toggle" />
+              <span>Show segmentation overlay</span>
+            </label>
+          </figure>
+          <div class="metrics">
+            <article class="metric-card">
+              <h3>Burn degree</h3>
+              <p class="metric-card__main">Second degree</p>
+              <p class="metric-card__sub">Confidence 0.87</p>
+            </article>
+            <article class="metric-card">
+              <h3>Mask area</h3>
+              <p class="metric-card__main">14.6% of image</p>
+              <p class="metric-card__sub">42,180 px · TBSA image proxy</p>
+            </article>
+            <article class="metric-card metric-card--highlight">
+              <h3>Severity score</h3>
+              <p class="metric-card__main">S = 0.58</p>
+              <p class="metric-card__formula">d = 2/3, a = 0.146, w<sub>d</sub> = 0.6, w<sub>a</sub> = 0.4</p>
+            </article>
+            <article class="metric-card metric-card--compact">
+              <h3>Model audit</h3>
+              <p class="metric-card__sub mono">DINOv2-ViT-S · runs/classify/…/best.pt</p>
+            </article>
+            <div class="actions actions--stack">
+              <button type="button" class="btn btn--secondary" data-goto="recovery">Compare with prior visit</button>
+              <button type="button" class="btn btn--primary" data-goto="report">Review draft report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="recovery" data-frame="07 — Recovery compare">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <button type="button" class="btn btn--ghost btn--sm" data-goto="results">← Results</button>
+          <span class="mono">wound_id: WND-7f3a</span>
+        </header>
+        <h2>Recovery comparison</h2>
+        <p class="muted">Compare paired visits of the same wound. Trend uses ±10% area change thresholds.</p>
+        <div class="compare-grid">
+          <figure class="compare-card">
+            <figcaption>Visit A · 2026-11-28</figcaption>
+            <img src="assets/k_burns_2.jpg" alt="Prior visit" />
+            <p>Area 18.2%</p>
+          </figure>
+          <div class="compare-delta">
+            <p class="compare-delta__value">Δ area −19.8%</p>
+            <span class="trend trend--improving">● Improving</span>
+            <p class="field__hint">Relative change in masked area</p>
+          </div>
+          <figure class="compare-card">
+            <figcaption>Visit B · 2026-12-06</figcaption>
+            <img src="assets/k_burns_1.jpg" alt="Current visit" />
+            <p>Area 14.6%</p>
+          </figure>
+        </div>
+        <button type="button" class="btn btn--primary" data-goto="report">Continue to report</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="report" data-frame="08 — Report review">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <button type="button" class="btn btn--ghost btn--sm" data-goto="results">← Results</button>
+        </header>
+        <div class="disclaimer-banner"><strong>AI-generated draft — requires human review</strong></div>
+        <h2>Structured report</h2>
+        <div class="layout-split layout-split--report">
+          <div class="readonly-fields">
+            <dl>
+              <div><dt>Degree</dt><dd>Second degree</dd></div>
+              <div><dt>Area proxy</dt><dd>14.6% of image</dd></div>
+              <div><dt>Severity</dt><dd>0.58</dd></div>
+              <div><dt>Recovery trend</dt><dd>Improving (−19.8% area)</dd></div>
+              <div><dt>Timestamp</dt><dd>2026-12-06 22:05 PKT</dd></div>
+              <div><dt>Disclaimer</dt><dd>Research prototype — not a medical device</dd></div>
+            </dl>
+          </div>
+          <label class="field field--grow">
+            <span>Narrative (editable)</span>
+            <textarea rows="12">Segmentation outlines a burn region comprising approximately 14.6% of the image area. Classifier output suggests second-degree involvement with confidence 0.87. Combined severity index 0.58. Compared with visit on 2026-11-28, masked area decreased 19.8%, labelled improving per configured thresholds. This text is a draft for evaluator review only.</textarea>
+            <span class="field__hint">Edit the narrative before saving</span>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" />
+          <span>Accepted by reviewer</span>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn--secondary">Export JSON / PDF</button>
+          <button type="button" class="btn btn--primary" data-goto="history">Save report</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="history" data-frame="09 — History">
+      <div class="shell shell--with-header">
+        <header class="topbar">
+          <button type="button" class="btn btn--ghost btn--sm" data-goto="dashboard">← Dashboard</button>
+          <button type="button" class="btn btn--primary btn--sm" data-goto="new-assessment">New assessment</button>
+        </header>
+        <h2>Assessment history</h2>
+        <p class="muted">Past assessments by wound, ordered by date. Pseudonymous IDs only.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Wound ID</th>
+                <th>Degree</th>
+                <th>Severity</th>
+                <th>Trend</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2026-12-06</td>
+                <td class="mono">WND-7f3a</td>
+                <td>Second</td>
+                <td>0.58</td>
+                <td><span class="trend trend--improving">Improving</span></td>
+                <td><button type="button" class="btn btn--ghost btn--sm" data-goto="results">Open</button></td>
+              </tr>
+              <tr>
+                <td>2026-11-28</td>
+                <td class="mono">WND-7f3a</td>
+                <td>Second</td>
+                <td>0.64</td>
+                <td>—</td>
+                <td><button type="button" class="btn btn--ghost btn--sm" data-goto="recovery">Compare</button></td>
+              </tr>
+              <tr>
+                <td>2026-11-15</td>
+                <td class="mono">WND-2b11</td>
+                <td>First</td>
+                <td>0.31</td>
+                <td>Stable</td>
+                <td><button type="button" class="btn btn--ghost btn--sm" data-goto="results">Open</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="errors" data-frame="10 — Errors & edge cases">
+      <div class="shell">
+        <h2>Error &amp; edge states</h2>
+        <div class="card-grid card-grid--2">
+          <article class="alert-card alert-card--error">
+            <h3>Unreadable upload</h3>
+            <p>Could not decode image. Please use a valid JPEG or PNG.</p>
+          </article>
+          <article class="alert-card alert-card--warn">
+            <h3>Low resolution</h3>
+            <p>Image is 200×180 px. Results may be unreliable; minimum recommended 256×256.</p>
+          </article>
+          <article class="alert-card alert-card--warn">
+            <h3>Partial pipeline failure</h3>
+            <p>Segmentation failed. Classification and severity were not run.</p>
+          </article>
+          <article class="alert-card alert-card--error">
+            <h3>Timeout</h3>
+            <p>Assessment exceeded the time limit. No clinical values were returned.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

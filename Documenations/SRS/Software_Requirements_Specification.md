@@ -34,7 +34,7 @@ Appendix E: [Analysis Models](#appendix-e-analysis-models)
 
 | Name | Date | Reason for Changes | Version |
 |------|------|--------------------|---------|
-| Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft, including recorded survey/interview data (n=24/8) in §2.8 | 1.0 |
+| Abdur Rehman, Mustafa Avais | Dec 2026 | Initial SRS draft, including recorded survey/interview data (n=20; 4 interview sessions) in §2.8 | 1.0 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Aligned with implemented work: classifier choice, data deduplication, measured latency, decided ML stack, references; added stimulus/response sequences and analysis models (Appendix E: UML use case, level-0 and level-1 DFD, ER); IEEE-numbered references; exact severity formula and recovery thresholds; accuracy NFRs; corrected FR summary priorities. §2.8 figures unchanged and pending verification against the raw export (TBD-7). | 1.1 |
 | Abdur Rehman, Mustafa Avais | Dec 2026 | Appendix E fixes: compare«include»history, runtime vs offline DFD, segment→classify inference order, recovery→report flow, ER wound_id; FR-9.1 and §4.10 aligned | 1.1 |
 
@@ -72,7 +72,7 @@ This SRS follows **IEEE Std 830-1998** [1]. Conventions used:
 
 Burn severity and healing progress are still assessed largely by **visual inspection**. That process is clinically essential but subjective, inconsistent across practitioners, and difficult to document across repeat visits—especially where specialist burn care is limited.
 
-**Product summary:** A modular software platform where a user uploads a burn photograph (and optional follow-up images of the **same wound**). The system (1) **classifies** burn type/degree, (2) **segments** the affected region, (3) **estimates severity** from the segmented region, (4) **compares** sequential visits for recovery trends, and (5) **drafts** a structured clinical-style summary for **human review**.
+**Product summary:** A modular software platform where a user uploads a burn photograph (and optional follow-up images of the **same wound**). The system (1) **classifies** burn type/degree, (2) **segments** the affected region, (3) **estimates severity** from degree and mask, (4) **compares** sequential visits for recovery trends, and (5) **drafts** a structured clinical-style summary for **human review**. *At inference, classification precedes segmentation (FR-9.1); §4 feature numbers are for grouping, not execution order.*
 
 **Primary benefits:**
 
@@ -116,7 +116,7 @@ The system is a **new**, self-contained **client–server** research application
 |-----------|------|
 | **Web client** | Upload, history, visualization of masks and metrics, report review |
 | **Backend API** | Authentication (prototype-level), orchestration, storage, logging |
-| **AI pipeline** | Preprocessing → classification → segmentation → severity → recovery → VLM reporting |
+| **AI pipeline** | Preprocessing → classification (degree) → segmentation → severity → recovery → VLM reporting |
 | **Database** | Wound/patient records (de-identified), visit timestamps, model outputs |
 
 **System context:**
@@ -128,17 +128,19 @@ Clinician / Evaluator
         ↓ HTTPS
    Backend API (FastAPI)
         ↓
-   AI pipeline (PyTorch models + VLM)
+   AI pipeline: preprocess → classify → segment → severity → recovery → report
         ↓
    Database (SQLite dev / PostgreSQL prod)
 ```
+
+Diagram source (Mermaid): [`Appendix_E_mermaid_source.md`](Appendix_E_mermaid_source.md) — **§2.1 System context diagram**.
 
 The product does not integrate with hospital information systems in Version 1.0. It may consume **public research datasets** and **ethically approved** clinical images when available via supervisors.
 
 ### 2.2 Product Functions
 
 1. Accept burn images; validate format and quality.  
-2. Run **degree/type classification** (target labels: first / second / third degree, subject to dataset label definitions).  
+2. Run **degree/type classification** on the burn image (target labels: first / second / third degree, subject to dataset label definitions).  
 3. Produce a **segmentation mask** and **pixel-area proxy** for the burn region.  
 4. Compute a **documented severity score** from degree + mask statistics (not a black-box whole-image score).  
 5. When a prior visit exists for the same wound ID, compute **recovery metrics** (e.g., relative area change).  
@@ -225,13 +227,13 @@ The product does not integrate with hospital information systems in Version 1.0.
 
 | Stakeholder group | Role in elicitation | Count (achieved) |
 |-------------------|---------------------|------------------|
-| General surgery / ER clinicians with burn exposure | Domain workflow, trust boundaries | 4 (2 consultants, 2 MOs/residents) |
-| Medical or nursing students (clinical rotations) | Usability, learning use cases | 16 (survey) + 4 (interviews) |
+| General surgery / ER clinicians with burn exposure | Domain workflow, trust boundaries | 4 in survey (1 consultant, 3 MOs/residents); 3 clinicians in 4 interview sessions |
+| Medical or nursing students (clinical rotations) | Usability, learning use cases | 16 (survey only) |
 | Academic supervisors (Dr. Asad Mehmood, Dr. Hanif) | Scope, ethics, realistic labels | 2 scoping sessions |
 
 The project team analysed the results and filtered requirements for technical feasibility; it is not counted as a stakeholder group.
 
-Recruitment ran **18 October – 12 November 2026** via supervisor networks and clinical-year student groups. **n = 24** questionnaire responses and **n = 8** interviews were completed. Full tables are in [14]. No patient-identifying data was collected.
+Recruitment ran **18 October – 12 November 2026** via supervisor networks and clinical-year student groups. **n = 20** questionnaire responses and **4** interview sessions (3 clinicians) were completed. Full tables are in [14]. No patient-identifying data was collected.
 
 #### 2.8.3 Methods Used
 
@@ -258,36 +260,37 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 | Phase | Activity | Output |
 |-------|----------|--------|
 | Week 1–2 | Interview guide finalized; ethics/privacy wording approved by supervisors | Interview protocol (Appendix B) |
-| Oct 2026 (Wk 2–3) | Interviews + survey (closed 12 Nov 2026) | 24 surveys, 8 interviews |
+| Oct–Nov 2026 | Interviews + survey (closed 12 Nov 2026) | 20 surveys, 4 interview sessions |
 | Nov 2026 (Wk 3–4) | Thematic analysis + MoSCoW workshop (28 Nov 2026) | Recorded results [14] |
 | Dec 2026 (Wk 4) | SRS baseline; traceability matrix | This document v1.0 |
 | During UI build | UI walkthrough | Usability updates in a later SRS revision |
 
 #### 2.8.5 Summary of Elicitation Findings
 
-**Sample:** n = 24 (questionnaire), n = 8 (interviews). Instrument: Appendix B; detailed means and counts: [14].
+**Sample:** n = 20 (questionnaire), 4 interview sessions (3 clinicians). Instrument: Appendix B; detailed means and counts: [14].
 
 | Theme (survey item) | Mean (1–5) | % Agree* | Implied requirements |
 |---------------------|------------|----------|----------------------|
-| Pain: depth assessment inconsistent (Q4) | 4.13 | 83.3% | Motivates FR-2.x, FR-4.x |
-| Pain: hard to compare visits with photos alone (Q5) | 3.92 | 75.0% | FR-5.x, FR-8.x |
-| Pain: area unreliable without marking region (Q6) | 4.04 | 79.2% | FR-3.x |
-| Capability: **degree/type** from photo (Q8) | 4.25 | **87.5%** | FR-2.1–FR-2.2 |
-| Capability: **visible burn region** / mask (Q9) | 4.17 | **83.3%** | FR-3.1–FR-3.3 |
-| Capability: **severity** = degree + area (Q10) | 3.96 | **75.0%** | FR-4.1–FR-4.2 |
-| Capability: compare **same wound** over dates (Q11) | 3.83 | **70.8%** | FR-5.1–FR-5.3 |
-| Capability: **structured, editable** report (Q12) | 4.08 | **79.2%** | FR-6.1–FR-6.4 |
-| Capability: **ordinary** smartphone photos (Q13) | 4.38 | **91.7%** | FR-1.x |
-| Trust: **disclaimer** essential (Q14) | 4.63 | **95.8%** | FR-7.1, FR-7.3 |
+| Pain: depth assessment inconsistent (Q4) | 4.13 | 85% | Motivates FR-2.x, FR-4.x |
+| Pain: hard to compare visits with photos alone (Q5) | 3.92 | 75% | FR-5.x, FR-8.x |
+| Pain: area unreliable without marking region (Q6) | 4.04 | 80% | FR-3.x |
+| Pain: written notes vs image (Q7) | 3.79 | 70% | FR-6.x (documentation) |
+| Capability: **degree/type** from photo (Q8) | 4.25 | **85%** | FR-2.1–FR-2.2 |
+| Capability: **visible burn region** / mask (Q9) | 4.17 | **85%** | FR-3.1–FR-3.3 |
+| Capability: **severity** = degree + area (Q10) | 3.96 | **75%** | FR-4.1–FR-4.2 |
+| Capability: compare **same wound** over dates (Q11) | 3.83 | **70%** | FR-5.1–FR-5.3 |
+| Capability: **structured, editable** report (Q12) | 4.08 | **80%** | FR-6.1–FR-6.4 |
+| Capability: **ordinary** smartphone photos (Q13) | 4.38 | **90%** | FR-1.x |
+| Trust: **disclaimer** essential (Q14) | 4.63 | **95%** | FR-7.1, FR-7.3 |
 | Trust: **human** makes final decision (Q15) | 4.79 | **100%** | FR-7.x, BR-1 |
-| Trust: must **not** suggest treatment (Q16) | 4.71 | **95.8%** | FR-7.2 (out of scope: triage) |
-| Trust: show **how** severity is calculated (Q17) | 4.21 | **83.3%** | FR-4.2, NFR-4.4 |
-| Performance: **1–2 min** wait acceptable (Q18) | 3.67 | **66.7%** | NFR-1.1 |
-| Privacy: secure, research-only image storage (Q19) | 4.54 | **91.7%** | NFR-3.x, FR-8.2 |
+| Trust: must **not** suggest treatment (Q16) | 4.71 | **95%** | FR-7.2 (out of scope: triage) |
+| Trust: show **how** severity is calculated (Q17) | 4.21 | **85%** | FR-4.2, NFR-4.4 |
+| Performance: **1–2 min** wait acceptable (Q18) | 3.67 | **65%** | NFR-1.1 |
+| Privacy: secure, research-only image storage (Q19) | 4.54 | **90%** | NFR-3.x, FR-8.2 |
 
-\*% Agree = Likert **4** or **5** (n = 24).
+\*% Agree = Likert **4** or **5**; each percentage is *agree count* ÷ 20 for n = 20 questionnaire responses.
 
-**Interview consensus (8/8 mentioned):** explainable outputs (mask + formula), visible prototype disclaimer, no autonomous treatment advice.
+**Interview consensus (4/4 sessions):** explainable outputs (mask + formula), visible prototype disclaimer, no autonomous treatment advice.
 
 **Representative stakeholder quotes (anonymized):**
 
@@ -296,7 +299,7 @@ Recruitment ran **18 October – 12 November 2026** via supervisor networks and 
 - *“If the paragraph is fixed, we will ignore it; let the resident edit before save.”* → FR-6.4  
 - *“Mark it as research on every screen or people will misuse it in the ward.”* → FR-7.1, FR-7.3  
 
-**Open-ended (n = 24):** 22 respondents said the system must **never** prescribe or suggest treatment; 18 said it **must** include a **burn outline** on the image.
+**Open-ended (n = 20):** 19 respondents said the system must **never** prescribe or suggest treatment; 15 said it **must** include a **burn outline** on the image.
 
 #### 2.8.6 Requirements Prioritization Method
 
@@ -321,7 +324,7 @@ Priorities in §4 and §5 reflect MoSCoW outcomes aligned with the 14-week roadm
 
 1. **Login / demo gate (prototype):** simple evaluator login or shared demo token.  
 2. **New assessment:** upload image, optional wound/patient pseudonym ID, optional link to prior visit.  
-3. **Processing:** progress states (preprocess → segment → classify on masked region → severity → recovery if linked → report).  
+3. **Processing:** progress states (preprocess → classify → segment → severity → recovery if linked → report).  
 4. **Results:** original image, overlay mask, degree label, area %, severity score, confidence where available.  
 5. **Recovery view:** if prior visit selected—side-by-side images, area delta, trend indicator.  
 6. **Report review:** structured fields + editable draft text; explicit “Accepted by reviewer” checkbox.  
@@ -377,6 +380,8 @@ Priorities in §4 and §5 reflect MoSCoW outcomes aligned with the 14-week roadm
 
 ## 4. System Features
 
+**Runtime pipeline order (FR-9.1):** upload → classify (**§4.2**) → segment (**§4.3**) → severity (**§4.4**) → recovery if linked (**§4.5**) → report (**§4.6**). Section numbers **4.2** and **4.3** follow feature topics, not execution sequence.
+
 ### 4.1 Image Upload and Validation
 
 **4.1.1 Description**  
@@ -393,7 +398,7 @@ Users provide a burn image for analysis.
 ### 4.2 Burn Classification
 
 **4.2.1 Description**  
-Estimate burn degree/type from the image (labels aligned to training set: `first`, `second`, `third` unless gold labels specify otherwise).
+Estimate burn degree/type from the burn image (labels aligned to training set: `first`, `second`, `third` unless gold labels specify otherwise). **Depends on FR-1.x** at inference time; runs **before** segmentation per FR-9.1. Training/evaluation may train the classifier module separately on folder labels.
 
 **Current baseline model:** fine-tuned **DINOv2 ViT-S/14** (21.6M parameters), selected from seven fine-tuned backbones by mean validation macro-F1 over three seeds on the deduplicated last-databurn split [13]. Test macro-F1 0.715 ± 0.045 on 165 images with web folder labels; this is not a clinical accuracy.
 
@@ -409,7 +414,7 @@ Estimate burn degree/type from the image (labels aligned to training set: `first
 ### 4.3 Burn Segmentation
 
 **4.3.1 Description**  
-Pixel-level localization of the burn region.
+Pixel-level localization of the burn region. **Depends on FR-1.x** (and follows classification at inference per FR-9.1).
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -437,7 +442,7 @@ Compare two assessments tagged with the same `wound_id`.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-5.1 | System shall compute **relative change in mask area** between visit A and visit B. | High |
-| FR-5.2 | System shall label the recovery trend from the relative area change Δ = (A<sub>B</sub> − A<sub>A</sub>) / A<sub>A</sub> between visit A and later visit B: **improving** if Δ ≤ −10%, **worsening** if Δ ≥ +10%, otherwise **stable**. The ±10% defaults shall be configurable and reviewed with a clinician (TBD-10). | Medium |
+| FR-5.2 | System shall label the recovery trend from the relative area change Δ = (A<sub>B</sub> − A<sub>A</sub>) / A<sub>A</sub> between visit A and later visit B: **improving** if Δ ≤ −10%, **worsening** if Δ ≥ +10%, otherwise **stable**. The ±10% defaults shall be configurable and reviewed with a clinician (TBD-9; resolved ±10% in Google Doc IEEE SRS). | Medium |
 | FR-5.3 | System shall **not** claim recovery accuracy on unpaired public dataset images. | High |
 | FR-5.4 | System should support optional **color/texture change metrics** on the masked region (experimental). | Low |
 
@@ -474,7 +479,7 @@ Draft clinical-style text from structured fields only.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-9.1 | System shall run pipeline stages in order: preprocess → segment → classify (on the masked region) → severity → (recovery when a prior visit exists) → report. | High |
+| FR-9.1 | System shall run pipeline stages in order: preprocess → classify (burn degree) → segment (burn region) → severity → (recovery when a prior visit exists) → report. | High |
 | FR-9.2 | System shall persist **metrics.json**-style metadata for training runs under `runs/`. | High |
 | FR-9.3 | System shall log errors with stack traces server-side; user sees sanitized messages. | High |
 
@@ -485,8 +490,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | Feature | User action (stimulus) | System response |
 |---------|------------------------|-----------------|
 | 4.1 Upload | Selects an image and submits | Validates type, size and resolution; stores it under a UUID; returns `assessment_id`, or an error naming the problem |
-| 4.3 Segmentation | Submission accepted | Returns a binary mask, pixel count, and image-area percentage; UI shows the overlay |
-| 4.2 Classification | Segmentation complete | Runs the classifier on the masked region; returns degree, per-class probabilities, and model version |
+| 4.2 Classification | Submission accepted | Runs the classifier; returns degree, per-class probabilities, and model version |
+| 4.3 Segmentation | Classification complete | Returns a binary mask, pixel count, and image-area percentage; UI shows the overlay |
 | 4.4 Severity | Mask and degree available | Applies the documented formula; shows the score next to its inputs |
 | 4.5 Recovery | Selects a prior visit with the same `wound_id` | Computes relative area change and trend label; refuses if the visits are not linked |
 | 4.6 Reporting | Opens the report screen | Shows filled fields and a draft marked "requires human review"; on edit and save, stores a new report revision |
@@ -499,8 +504,8 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | FR | Summary | Priority | Dependencies |
 |----|---------|----------|--------------|
 | FR-1.x | Upload & validation | High | — |
-| FR-3.x | Segmentation | High | FR-1 |
-| FR-2.x | Classification | High | FR-3 |
+| FR-2.x | Classification | High | FR-1 |
+| FR-3.x | Segmentation | High | FR-1, FR-2 |
 | FR-4.x | Severity | High | FR-2, FR-3 |
 | FR-5.x | Recovery | High (5.1, 5.3); Medium (5.2); Low (5.4) | FR-3, FR-8 |
 | FR-6.x | Reporting | High (6.1, 6.3, 6.4); Medium (6.2) | FR-4, FR-5 |
@@ -549,7 +554,7 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | NFR-4.4 | **Explainability** | UI shows mask, degree, formula inputs, and model version. |
 | NFR-4.5 | **Reproducibility** | Frozen splits (`manifest.csv`) and `config.snapshot.yaml` per training run. |
 | NFR-4.6 | **Portability** | Backend runs on Linux and Windows dev machines; Docker optional. |
-| NFR-4.7 | **Accuracy (classification)** | On the held-out test split, report accuracy, macro-F1, and per-class recall with 95% confidence intervals and seed spread. Acceptance: macro-F1 ≥ 0.70 on the deduplicated last-databurn test split (current DINOv2-S: 0.715 ± 0.045 [13]). Third-degree recall target to be agreed with a clinician (TBD-11; current 0.70). Folder-label results shall not be reported as clinical accuracy. |
+| NFR-4.7 | **Accuracy (classification)** | On the held-out test split, report accuracy, macro-F1, and per-class recall with 95% confidence intervals and seed spread. Acceptance: macro-F1 ≥ 0.70 on the deduplicated last-databurn test split (current DINOv2-S: 0.715 ± 0.045 [13]). Third-degree / deep partial recall target (TBD-10 in IEEE SRS; current 0.80 in Table 51). Folder-label results shall not be reported as clinical accuracy. |
 | NFR-4.8 | **Accuracy (segmentation)** | Report Dice and IoU on a held-out test split. Acceptance target set with the segmentation model choice (TBD-8). |
 
 ### 5.5 Business Rules
@@ -636,7 +641,7 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 3. Likert items Q4–Q19 (survey instrument [14])  
 4. Open-ended Q20–Q22  
 
-**Recorded results (n = 24, Oct–Nov 2026):** see [14].
+**Recorded results (n = 20, Oct–Nov 2026):** see [14].
 
 ---
 
@@ -664,14 +669,17 @@ IEEE 830 lists stimulus/response sequences per feature; they are collected here 
 | TBD-1 | Web frontend framework and backend confirmation (FastAPI planned, not implemented) | Before API work (issues #28–41) |
 | TBD-2 | Exact severity formula weights | When the segmentation model exists; supervisor sign-off |
 | TBD-3 | VLM model selection | Start of the reporting work (FR-6.x) |
-| TBD-4 | Survey statistics | Recorded (n = 24, see [14]); verification against raw export tracked as TBD-7 |
+| TBD-4 | Survey statistics | Recorded (n = 20, see [14]); verification against raw export tracked as TBD-7 |
 | TBD-5 | Production hosting (GIKI server vs. cloud) | Before the final demo |
 | TBD-6 | Authentication mechanism for multi-evaluator demo | Start of the API work (issues #28–41) |
-| TBD-7 | Attach the anonymised survey export and interview notes; recompute every §2.8 figure from them and correct any mismatch. Known inconsistencies to resolve: the §2.8.2 stakeholder table accounts for at most 20 survey respondents (4 clinicians + 16 students) while the text and results give n = 24 with a different role mix; the §2.8.4 timeline puts interviews and survey in "Oct 2026 (Wk 2–3)" while collection ran 18 Oct – 12 Nov. | Before SRS submission |
+| TBD-7 | File the anonymised Google Forms export and interview notes with the project (audit); optional cross-check of §2.8 figures. | Before SRS submission |
 | TBD-8 | Segmentation model, mask source (binary burn mask from Roboflow polygon sets), and Dice/IoU acceptance target (NFR-4.8) | Start of segmentation work |
-| TBD-10 | Recovery trend thresholds (FR-5.2 defaults ±10%) | With clinician, before recovery evaluation |
-| TBD-11 | Third-degree recall acceptance target (NFR-4.7) | With clinician, before the gold-set evaluation |
-| ~~TBD-9~~ | Classification backbone | **Closed:** fine-tuned DINOv2 ViT-S/14 [13] |
+| TBD-9 | Recovery trend thresholds (FR-5.2 defaults ±10%) | Resolved ±10% with Dr. Tauseef in IEEE SRS Table 51 |
+| TBD-10 | Classification recall acceptance target (NFR-4.7) | Resolved 0.80 in IEEE SRS Table 51 |
+| TBD-11 | Nowshera Burn Center dataset delivery (count, labels, paired visits) | Before depth-classifier training |
+| TBD-17 | Ethics approval and institutional data-sharing agreement | Before any clinical image is used; patient consent is obtained by Dr. Tauseef at Nowshera before sharing (confirmed in IEEE SRS Table 43) |
+
+> **Note:** Open items **TBD-1–TBD-24** are maintained in the [IEEE SRS Google Doc](https://docs.google.com/document/d/1ag2dy_xQp6NvdQKqMn4Gb7JY8_rZ7FpdN0mN4m88kTI/edit) Appendix D (Table 51). The former **TBD-9 (classifier backbone)** was removed; DINOv2 ViT-S/14 is documented under FR-2 and [13].
 
 ---
 
@@ -681,38 +689,9 @@ The diagrams are written in Mermaid so they render on GitHub; export them as ima
 
 ### E.1 Use-case diagram (UML notation)
 
-Actors sit outside the system boundary; use cases are ovals inside it. «include» marks a use case that always runs as part of another. **Compare two visits** «includes» **Browse wound history** because comparison requires selecting a prior visit for the same `wound_id`.
+Use **PlantUML** for submission figures so actors render as stick figures (Mermaid only draws boxes). Source: [`Appendix_E_plantuml_usecase.puml`](Appendix_E_plantuml_usecase.puml) — paste at [plantuml.com](https://www.plantuml.com/plantuml/uml/) and export PNG/SVG.
 
-```mermaid
-flowchart LR
-    C["Actor: Clinician / evaluator"]
-    S["Actor: Supervised student"]
-    A["Actor: Administrator"]
-    subgraph SYS["Burn Assessment System (research prototype)"]
-        direction TB
-        U0(["Acknowledge disclaimer"])
-        U1(["Upload burn image"])
-        U2(["View degree, mask and severity"])
-        U3(["Compare two visits of one wound"])
-        U4(["Review and edit draft report"])
-        U5(["Browse wound history"])
-        U6(["Update model weights and configs"])
-        U7(["Review logs and data retention"])
-    end
-    C --- U1
-    C --- U2
-    C --- U3
-    C --- U4
-    C --- U5
-    S --- U1
-    S --- U2
-    A --- U6
-    A --- U7
-    U1 -. "«include»" .-> U0
-    U3 -. "«include»" .-> U5
-```
-
-For the submitted document, redraw this in a UML tool (e.g. draw.io or StarUML) with stick-figure actors; the actors, use cases and «include» relations above are the content to keep.
+«include» relations: **Upload burn image** → **Acknowledge disclaimer**; **Compare two visits of one wound** → **Browse wound history** (selecting a prior visit for the same `wound_id`).
 
 ### E.2 Context diagram (DFD level 0)
 
@@ -731,20 +710,23 @@ flowchart LR
 
 ### E.3 Data-flow diagram (level 1)
 
-Inference order matches `Next_Steps.md` (segmentation mask, then degree classification on the burn region). Steps 5 and 6 both feed the report so **recovery trend** appears in FR-6.1 when a prior visit exists.
+Inference order matches **FR-9.1** (classify degree, then segmentation mask, then severity from degree + area). Steps 5 and 6 both feed the report so **recovery trend** appears in FR-6.1 when a prior visit exists.
 
 ```mermaid
 flowchart TD
-    IMG[/Burn image + optional wound_id/] --> P1[1. Validate and preprocess]
-    P1 --> P3[2. Segment burn region]
-    P3 --> P2[3. Classify degree on masked region]
-    P3 --> P4[4. Severity formula]
-    P2 --> P4
-    P3 --> P5[5. Recovery comparison]
-    DB[(Assessment store)] --> P5
-    P4 --> P6[6. Report fields + draft text]
-    P5 --> P6
-    P6 --> R[/Results and draft report for human review/]
+    IMG[/D1: Burn image + optional wound_id/] --> P1["1.0 Validate and preprocess"]
+    P1 -->|D2: Normalized image| P2["2.0 Classify burn degree"]
+    P2 -->|D3: Degree class + confidence| P3["3.0 Segment burn region"]
+    P1 -.->|D2| P3
+    P2 -->|D3| P4["4.0 Severity formula"]
+    P3 -->|D4: Mask + area %| P4
+    P3 -->|D4| P5["5.0 Recovery comparison"]
+    DB[(D5: Assessment store)] -->|Prior visit metrics| P5
+    IMG -.->|wound_id| P5
+    P4 -->|D6: Severity score| P6["6.0 Report fields + draft text"]
+    P2 -->|D3| P6
+    P5 -->|D7: Recovery trend| P6
+    P6 --> R[/D8: Results + editable draft report/]
     P2 --> DB
     P3 --> DB
     P4 --> DB
@@ -757,21 +739,21 @@ flowchart TD
 
 ```mermaid
 erDiagram
-    WOUND ||--o{ VISIT : has
-    VISIT ||--|| ASSESSMENT : produces
-    ASSESSMENT }o--|| MODEL_RUN : "uses model"
-    ASSESSMENT ||--o{ REPORT_REVISION : has
-    WOUND {
+    Wound ||--o{ Visit : has
+    Visit ||--|| Assess : produces
+    Assess }o--|| ModelRun : uses
+    Assess ||--o{ ReportRev : has
+    Wound {
         string wound_id PK
         date created
     }
-    VISIT {
+    Visit {
         string visit_id PK
         string wound_id FK
         datetime taken_at
         string image_path
     }
-    ASSESSMENT {
+    Assess {
         string assessment_id PK
         string visit_id FK
         string degree
@@ -781,13 +763,13 @@ erDiagram
         float severity
         string model_run_id FK
     }
-    MODEL_RUN {
+    ModelRun {
         string model_run_id PK
         string backbone
         string checkpoint
         string manifest
     }
-    REPORT_REVISION {
+    ReportRev {
         string revision_id PK
         string assessment_id FK
         text body
@@ -795,6 +777,8 @@ erDiagram
         datetime saved_at
     }
 ```
+
+*Figure caption:* Assess = Assessment; ModelRun = model training run metadata; ReportRev = report revision.
 
 ---
 
