@@ -1,0 +1,56 @@
+@startuml Architectural_Diagram_Burn_FYP
+' Clean panel-style architecture. Export: plantuml.com or java -jar tools/plantuml.jar
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultTextAlignment center
+skinparam padding 4
+skinparam nodesep 24
+skinparam ranksep 20
+skinparam framePadding 10
+skinparam rectanglePadding 8
+skinparam titleFontSize 14
+skinparam defaultFontSize 10
+skinparam ArrowFontSize 9
+skinparam ArrowColor #374151
+skinparam FrameBorderColor #374151
+skinparam RectangleBorderColor #9CA3AF
+skinparam RectangleBackgroundColor #F9FAFB
+skinparam DatabaseBorderColor #374151
+skinparam DatabaseBackgroundColor #F3F4F6
+skinparam ActorBorderColor #374151
+
+title Burn Severity Assessment System\nArchitecture (research prototype)
+
+actor "Clinician /\nEvaluator" as User
+
+frame "Web client\nHTML / JavaScript" as WebApp {
+  rectangle "**UI modules**\nAssessment UI\nImage upload\nMask & metrics view\nVisit history\nReport review" as WebMods
+}
+
+frame "API server\nFastAPI" as Backend {
+  rectangle "**Handlers**\nUpload handler\nAssessment orchestrator\nRecovery & report\nWound / session manager" as ApiMods
+}
+
+frame "Vision pipeline\nPyTorch" as AIEngine {
+  rectangle "**Processing**\nPreprocess (OpenCV)\nDegree classify (ResNet-18)\nSegmentation (U-Net)\nSeverity & recovery\nVLM report (BLIP)" as AiMods
+}
+
+database "Assessment store\nSQLite / PostgreSQL" as DB
+
+' Layout: User | Web | API | Vision  ;  DB under API
+User -[hidden]right- WebApp
+WebApp -[hidden]right- Backend
+Backend -[hidden]right- AIEngine
+DB -[hidden]up- Backend
+
+User --> WebApp
+
+WebApp <--> Backend : REST / HTTPS
+
+Backend <--> AIEngine : inference
+
+Backend <--> DB : wound history
+
+@enduml

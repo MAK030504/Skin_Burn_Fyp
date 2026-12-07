@@ -1,0 +1,18 @@
+flowchart TD
+    IMG[/D1: Burn image + optional wound_id/] --> P1["1.0 Validate and preprocess"]
+    P1 -->|D2: Normalized image| P2["2.0 Classify burn degree"]
+    P2 -->|D3: Degree class + confidence| P3["3.0 Segment burn region"]
+    P1 -.->|D2| P3
+    P2 -->|D3| P4["4.0 Severity formula"]
+    P3 -->|D4: Mask + area %| P4
+    P3 -->|D4| P5["5.0 Recovery comparison"]
+    DB[(D5: Assessment store)] -->|Prior visit metrics| P5
+    IMG -.->|wound_id| P5
+    P4 -->|D6: Severity score| P6["6.0 Report fields + draft text"]
+    P2 -->|D3| P6
+    P5 -->|D7: Recovery trend| P6
+    P6 --> R[/D8: Results + editable draft report/]
+    P2 --> DB
+    P3 --> DB
+    P4 --> DB
+    P6 --> DB

@@ -14,5 +14,12 @@ __pycache__/
 # Local unpacker binary
 tools/7zip/
 
+# PlantUML JAR (~21 MB) — see tools/README.md
+tools/plantuml.jar
+
+# Local dataset QA thumbnails (regenerate from datasets/)
+tools/_sample_preview/
+tools/_sample_preview2/
+
 # Training outputs (checkpoints are large; regenerate with run_pipeline.py)
 runs/

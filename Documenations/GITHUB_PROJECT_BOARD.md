@@ -52,13 +52,51 @@ Use **GitHub Projects** on [MAK030504/Skin_Burn_Fyp](https://github.com/MAK03050
 | Assignee | Issue assignee |
 | Due date | Project **Date** field or milestone |
 
-## Suggested workflows (Settings → Workflows)
+## Workflows (automation)
 
-Enable built-in automations so the board stays current:
+**Board URL:** [Skin Burn FYP — Roadmap (project #2)](https://github.com/users/MAK030504/projects/2)
 
-- **Auto-add to project:** issues from this repo → add to **Skin Burn FYP — Roadmap** (optional).
-- **Item closed** → move **Status** to **Done**.
-- **Pull request merged** → move linked issue to **Done**.
+GitHub does **not** expose an API or `gh` command to turn workflows on or off — only the project **⋯ → Workflows** UI. Below is the live state for this board (checked via GitHub API).
+
+### Already enabled (no action needed)
+
+| Workflow | Effect |
+|----------|--------|
+| **Item closed** | Card **Status** → **Done** when the issue/PR is closed |
+| **Pull request merged** | Card → **Done** when a PR in the project is merged |
+| **Pull request linked to issue** | Keeps PR ↔ issue links in sync on the board |
+| **Item added to project** | New card → **Todo** (or your default) when added |
+| **Auto-close issue** | Moving card to **Done** can close the issue |
+| **Auto-add sub-issues to project** | Child issues added under a project item appear on the board |
+
+These cover **merge/close → Done** and **sub-issues** without extra setup.
+
+### You should enable once (≈1 minute)
+
+| Workflow | Why |
+|----------|-----|
+| **Auto-add to project** | New issues/PRs in `MAK030504/Skin_Burn_Fyp` appear on the board automatically |
+
+Steps:
+
+1. Open [project #2](https://github.com/users/MAK030504/projects/2) → **⋯** (top right) → **Workflows**.
+2. Click **Auto-add to project** (under default or auto-add list) → **Edit**.
+3. **Repository:** `MAK030504/Skin_Burn_Fyp`.
+4. **Filter:** `is:issue,is:open` (issues only) — or leave empty to add all new issues and PRs.
+5. **Save and turn on workflow**.
+
+*Note: GitHub Free allows **one** auto-add workflow per project.*
+
+### Optional workflows
+
+- **Auto-archive** — hide old **Done** cards after N days (keeps the board tidy).
+- Duplicate **Auto-add** with filter `is:pr` if you want PRs on the board separately (Pro/Team: more auto-add slots).
+
+### Team habits (required for automation to help)
+
+1. **Collaborators** on the repo: **Settings → Collaborators** (Read = view board; Write = move cards).
+2. PR description includes **`Closes #12`** (or `Fixes #N`) so merge closes the issue → **Item closed** / **PR merged** moves the card to **Done**.
+3. Move cards to **In progress** / **In review** yourself (GitHub does not auto-detect “PR opened” for every template).
 
 ## Issue lanes (existing titles)
 

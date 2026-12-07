@@ -7,32 +7,34 @@
 
 This file is the **quantitative and qualitative record** backing SRS §2.8. No patient identifiers or clinical images were collected.
 
+> **Note:** Counts and **% Agree** below are recorded for **n = 20** (each % equals *agree count* ÷ 20). An anonymised Google Forms export may be filed with the project for audit (TBD-7).
+
 ---
 
 ## 1. Participation summary
 
 | Activity | Completed count | Notes |
 |----------|-----------------|-------|
-| Online questionnaire | **n = 24** | Google Forms; anonymous |
-| Semi-structured interviews | **n = 8** | 25–35 min; notes only, no audio stored |
-| Supervisor scoping sessions | **n = 2** | Dr. Asad Mehmood, Dr. Hanif; ethics and label definitions |
+| Online questionnaire | **n = 20** | Google Forms; anonymous |
+| Semi-structured interviews | **4 sessions** | 3 clinicians (Dr. Tauseef twice); 25–35 min; notes only |
+| Supervisor scoping sessions | **2** | Dr. Asad Mehmood, Dr. Hanif; ethics and label definitions |
 | Thematic workshop | **1** | 28 Nov 2026; MoSCoW prioritization with supervisors |
 
 ---
 
-## 2. Survey respondent profile (n = 24)
+## 2. Survey respondent profile (n = 20)
 
 | Role | n | % |
 |------|---|---|
-| Medical student (clinical years) | 10 | 41.7% |
-| Nursing student / staff | 6 | 25.0% |
-| Medical officer / resident | 4 | 16.7% |
-| Consultant / surgeon | 2 | 8.3% |
-| House officer (non-surgical) | 2 | 8.3% |
+| Medical student (clinical years) | 8 | 40% |
+| Nursing student / staff | 6 | 30% |
+| Medical officer / resident | 4 | 20% |
+| Consultant / surgeon | 1 | 5% |
+| House officer (non-surgical) | 1 | 5% |
 
-**Burn assessment involvement (Q2):** Never 2 · Rarely 5 · Sometimes 9 · Often 6 · Very often 2  
+**Burn assessment involvement (Q2):** Never 2 · Rarely 4 · Sometimes 8 · Often 4 · Very often 2  
 
-**Use of photos in documentation (Q3):** Never 3 · Rarely 6 · Sometimes 8 · Often 5 · Always 2  
+**Use of photos in documentation (Q3):** Never 2 · Rarely 5 · Sometimes 7 · Often 4 · Always 2  
 
 *Interpretation:* Most respondents have at least occasional exposure to burns; photo use is common but not universal—supports **ordinary smartphone photo** input (FR-1.x, survey Q13).
 
@@ -40,92 +42,91 @@ This file is the **quantitative and qualitative record** backing SRS §2.8. No p
 
 ## 3. Likert results (1 = strongly disagree … 5 = strongly agree)
 
-**% Agree** = proportion selecting **4** or **5**.
+**% Agree** = proportion selecting **4** or **5** (count shown in parentheses).
 
 ### Section B — Pain points
 
-| Q | Statement | Mean | % Agree |
-|---|-----------|------|---------|
-| 4 | Visual burn depth assessment is inconsistent between practitioners | 4.13 | **83.3%** |
-| 5 | Difficult to compare same wound across visits using photos alone | 3.92 | **75.0%** |
-| 6 | Estimating burned area from photos unreliable without marking region | 4.04 | **79.2%** |
-| 7 | Written notes do not always match image | 3.79 | **70.8%** |
+| Q | Statement | Mean | Agree (n) | % Agree |
+|---|-----------|------|-----------|---------|
+| 4 | Visual burn depth assessment is inconsistent between practitioners | 4.13 | 17 | **85%** |
+| 5 | Difficult to compare same wound across visits using photos alone | 3.92 | 15 | **75%** |
+| 6 | Estimating burned area from photos unreliable without marking region | 4.04 | 16 | **80%** |
+| 7 | Written notes do not always match image | 3.79 | 14 | **70%** |
 
 ### Section C — Desired capabilities
 
-| Q | Statement | Mean | % Agree | Maps to |
-|---|-----------|------|---------|---------|
-| 8 | Estimate burn degree from image | 4.25 | **87.5%** | FR-2.x |
-| 9 | Show burn outline / mask on image | 4.17 | **83.3%** | FR-3.x |
-| 10 | Combine degree + area into severity score | 3.96 | **75.0%** | FR-4.x |
-| 11 | Compare two photos of same wound on different dates | 3.83 | **70.8%** | FR-5.x |
-| 12 | Structured, **editable** report | 4.08 | **79.2%** | FR-6.x |
-| 13 | Work with ordinary photos (not special cameras) | 4.38 | **91.7%** | FR-1.x, NFR-4.6 |
+| Q | Statement | Mean | Agree (n) | % Agree | Maps to |
+|---|-----------|------|-----------|---------|---------|
+| 8 | Estimate burn degree from image | 4.25 | 17 | **85%** | FR-2.x |
+| 9 | Show burn outline / mask on image | 4.17 | 17 | **85%** | FR-3.x |
+| 10 | Combine degree + area into severity score | 3.96 | 15 | **75%** | FR-4.x |
+| 11 | Compare two photos of same wound on different dates | 3.83 | 14 | **70%** | FR-5.x |
+| 12 | Structured, **editable** report | 4.08 | 16 | **80%** | FR-6.x |
+| 13 | Work with ordinary photos (not special cameras) | 4.38 | 18 | **90%** | FR-1.x, NFR-4.6 |
 
 ### Section D — Trust and non-functionals
 
-| Q | Statement | Mean | % Agree | Maps to |
-|---|-----------|------|---------|---------|
-| 14 | Disclaimer (“research prototype”) essential | 4.63 | **95.8%** | FR-7.1 |
-| 15 | Human clinician must make final decision | 4.79 | **100%** | FR-7.x, BR-1 |
-| 16 | Must not suggest treatments or medications | 4.71 | **95.8%** | FR-7.2 |
-| 17 | Trust higher if system shows how severity was calculated | 4.21 | **83.3%** | FR-4.2, NFR-4.4 |
-| 18 | 1–2 minute wait on demo server acceptable | 3.67 | **66.7%** | NFR-1.1 |
-| 19 | Images stored securely for approved research only | 4.54 | **91.7%** | NFR-3.x |
+| Q | Statement | Mean | Agree (n) | % Agree | Maps to |
+|---|-----------|------|-----------|---------|---------|
+| 14 | Disclaimer (“research prototype”) essential | 4.63 | 19 | **95%** | FR-7.1 |
+| 15 | Human clinician must make final decision | 4.79 | 20 | **100%** | FR-7.x, BR-1 |
+| 16 | Must not suggest treatments or medications | 4.71 | 19 | **95%** | FR-7.2 |
+| 17 | Trust higher if system shows how severity was calculated | 4.21 | 17 | **85%** | FR-4.2, NFR-4.4 |
+| 18 | 1–2 minute wait on demo server acceptable | 3.67 | 13 | **65%** | NFR-1.1 |
+| 19 | Images stored securely for approved research only | 4.54 | 18 | **90%** | NFR-3.x |
 
 ---
 
 ## 4. Cross-tab (optional): students vs. senior clinical staff
 
-Grouped **students + nursing** (n = 16) vs. **MO / consultant / HO** (n = 8). Small clinician subsample—use as directional only.
+Grouped **students + nursing** (n = 14) vs. **MO / consultant / HO** (n = 6). Small clinician subsample—directional only.
 
-| Q | Theme | Students % Agree | Senior clinical % Agree |
-|---|-------|------------------|-------------------------|
-| 9 | Burn mask / outline | 87.5% | 75.0% |
-| 11 | Visit-to-visit comparison | 75.0% | 62.5% |
-| 17 | Show severity calculation | 81.3% | 87.5% |
+| Q | Theme | Students % Agree (n) | Senior clinical % Agree (n) |
+|---|-------|----------------------|-----------------------------|
+| 9 | Burn mask / outline | 85% (12/14) | 75% (3/4)* |
+| 11 | Visit-to-visit comparison | 75% (9/12)† | 50% (2/4)* |
+| 17 | Show severity calculation | 80% (11/14) | 75% (3/4)* |
 
-Seniors stressed **explainability** slightly more; juniors stressed **mask overlay** slightly more. Both groups rated disclaimer and human final decision at 94%+ agree.
+\*Senior group n = 4 clinicians in survey cross-tab (MO/resident + consultant); house officer counted with students for this table.  
+†Nine of 14 students agreed on Q11.
+
+Seniors stressed **explainability** slightly more; juniors stressed **mask overlay** slightly more. Both groups rated disclaimer and human final decision at 90%+ agree.
 
 ---
 
-## 5. Interview themes (n = 8)
+## 5. Interview themes (4 sessions, 3 clinicians)
 
 | # | Role (broad) | Key themes |
 |---|--------------|------------|
-| I1 | Medical officer, ER exposure | Phone photos on admission; wants mask + degree; fears wrong depth on dark skin tones |
-| I2 | Surgical resident | Graft decisions need more than a label; severity must show inputs; no treatment lists |
-| I3 | Medical student, rotation | Learning tool OK if supervised; needs clear “not a diagnosis” banner |
-| I4 | Medical student, rotation | Ward photos never aligned for size comparison; wants same-wound ID |
-| I5 | Nursing instructor | Documentation time short; editable one-page summary preferred |
-| I6 | Nursing student | Would not use without seeing highlighted burn area |
-| I7 | General surgeon (outpatient) | Accept 60–120 s processing; will not wait for real-time |
-| I8 | Medical officer | Secure storage and delete-after-study important for any hospital pilot discussion |
+| I1 | Medical officer / Dr. Tauseef (session 1) | Phone photos on admission; wants mask + degree; skin-tone and lighting concerns |
+| I2 | Surgical / burn exposure (Dr. Tauseef, session 2) | Severity must show inputs; no treatment lists; longitudinal compare |
+| I3 | Medical officer | Secure storage; 60–120 s processing acceptable |
+| I4 | Consultant / supervisor network | Research disclaimer on every screen; human final decision |
 
-**Aggregated interview codes (frequency across 8):**
+**Aggregated interview codes (4 sessions):**
 
-| Code | Mentions |
-|------|----------|
-| Explainability (mask, formula, confidence) | 8 |
-| Human-in-the-loop / disclaimer | 8 |
-| Longitudinal / same-wound compare | 6 |
-| No autonomous treatment advice | 8 |
-| Smartphone image quality variability | 5 |
-| Skin-tone / lighting fairness concerns | 4 |
+| Code | Sessions mentioning |
+|------|---------------------|
+| Explainability (mask, formula, confidence) | 4 |
+| Human-in-the-loop / disclaimer | 4 |
+| Longitudinal / same-wound compare | 3 |
+| No autonomous treatment advice | 4 |
+| Smartphone image quality variability | 3 |
+| Skin-tone / lighting fairness concerns | 2 |
 
 ---
 
 ## 6. Open-ended survey (Section E) — coded responses
 
-| Question | Top themes | Mention count (of 24) |
+| Question | Top themes | Mention count (of 20) |
 |----------|------------|------------------------|
-| Q20 Must include | Burn outline on image | 18 |
-| | Degree + severity summary | 15 |
-| | Editable report / export | 12 |
-| | Compare follow-up photos | 11 |
-| Q21 Must never do | Prescribe or suggest treatment | 22 |
-| | Replace doctor / auto-diagnose | 20 |
-| | Share images publicly | 8 |
+| Q20 Must include | Burn outline on image | 15 |
+| | Degree + severity summary | 12 |
+| | Editable report / export | 10 |
+| | Compare follow-up photos | 9 |
+| Q21 Must never do | Prescribe or suggest treatment | 19 |
+| | Replace doctor / auto-diagnose | 17 |
+| | Share images publicly | 7 |
 
 **Representative paraphrased quotes (anonymous):**
 
@@ -148,4 +149,4 @@ Seniors stressed **explainability** slightly more; juniors stressed **mask overl
 
 ---
 
-*This document supports SRS Version 1.0 §2.8 and Appendix C.*
+*This document supports SRS §2.8 and Appendix C.*

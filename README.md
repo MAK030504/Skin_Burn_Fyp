@@ -349,7 +349,7 @@ Skin_Burn_Fyp/
 │   ├── FYP_Title_Defence.pptx
 │   ├── FYP_Roadmap.pdf
 │   └── SDP - Scope Document .docx
-└── tools/                    ← local utilities (e.g. 7zip for large archives)
+└── tools/                    ← diagram exports, PlantUML/7zip (see tools/README.md)
 ```
 
 Large image archives are listed in `.gitignore` (`datasets/`) so they are not committed.
