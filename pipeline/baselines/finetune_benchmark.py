@@ -33,11 +33,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", nargs="*", default=None, help="Subset of model names")
     parser.add_argument("--seeds", nargs="*", type=int, default=None, help="Override the training seeds")
     parser.add_argument("--epochs", type=int, default=None, help="Override epochs (smoke tests only)")
+    parser.add_argument("--split-seed", type=int, default=None,
+                        help="Override the base config's split seed (a different train/val/test split)")
     args = parser.parse_args(argv)
 
     bench_path = resolve_cli_path(args.config)
     bench = yaml.safe_load(bench_path.read_text(encoding="utf-8"))
     base = yaml.safe_load(resolve_repo_path(bench["base_config"]).read_text(encoding="utf-8"))
+    split_seed = args.split_seed if args.split_seed is not None else bench.get("split_seed")
+    if split_seed is not None:
+        base["seed"] = int(split_seed)
+        base["name"] = f"{base['name']}__split{int(split_seed)}"
     root = (
         resolve_cli_path(args.run_root)
         if args.run_root
@@ -152,6 +158,8 @@ def _summarise(runs: dict[str, list[dict]], latency: dict, base: dict) -> dict:
     chosen = min(tied, key=lambda name: (table[name]["params_millions"], table[name]["cpu_ms_per_image"]))
     return {
         "split": base["name"],
+        "split_seed": int(base.get("seed", 42)),
+        "key_class": key,
         "selection_rule": "highest mean validation macro-F1; models within the larger seed std of the leader "
                           "are tied and the smallest (then fastest) tied model is chosen; test never used to choose",
         "ranking_by_val": ranked,
@@ -163,10 +171,11 @@ def _summarise(runs: dict[str, list[dict]], latency: dict, base: dict) -> dict:
 
 
 def _print_summary(summary: dict) -> None:
-    print("\nmodel                val macro-F1      test macro-F1     test recall third   params(M)  cpu ms")
+    key = summary["key_class"]
+    print(f"\nmodel                val macro-F1      test macro-F1     test recall {key:<7} params(M)  cpu ms")
     for name in summary["ranking_by_val"]:
         row = summary["models"][name]
-        third = row["test_recall"]["third"]
+        third = row["test_recall"][key]
         print(f"{name:<20} {row['val_macro_f1']['mean']:.4f}±{row['val_macro_f1']['std']:.4f}  "
               f"{row['test_macro_f1']['mean']:.4f}±{row['test_macro_f1']['std']:.4f}  "
               f"{third['mean']:.4f}±{third['std']:.4f}     {row['params_millions']:>7}  {row['cpu_ms_per_image']:>6}")
