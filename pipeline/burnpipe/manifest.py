@@ -60,8 +60,12 @@ def build_manifest(config: dict, out_dir: Path) -> Path:
         )
 
     seed = int(config.get("seed", 42))
-    ratios = _split_ratios(config)
-    assign_splits(rows, classes, ratios, seed)
+    if config["source"].get("kind") == "bip_us":
+        # Official split kept; a few training images become validation (see collect_bip_us).
+        ratios = (0.0, 0.0, 0.0)
+    else:
+        ratios = _split_ratios(config)
+        assign_splits(rows, classes, ratios, seed)
 
     manifest_path = out_dir / "manifest.csv"
     with manifest_path.open("w", newline="", encoding="utf-8") as handle:
@@ -106,7 +110,49 @@ def collect_rows(config: dict, classes: list[str]) -> tuple[list[dict], list[dic
         return collect_folder(config, classes)
     if kind == "csv":
         return collect_csv(config, classes)
-    raise SystemExit(f"Unknown source.kind: {kind!r}. Use 'folder' or 'csv'.")
+    if kind == "bip_us":
+        return collect_bip_us(config, classes)
+    raise SystemExit(f"Unknown source.kind: {kind!r}. Use 'folder', 'csv' or 'bip_us'.")
+
+
+def collect_bip_us(config: dict, classes: list[str]) -> tuple[list[dict], list[dict]]:
+    """BIP_US with its official 20 train / 74 test split and README.pdf graft labels.
+
+    source.val_per_class training images per class (stratified, by config seed) are
+    moved to validation for checkpoint selection. The test split is never touched.
+    """
+    from baselines.bip_us_labels import build_manifest as bip_rows
+
+    source = config["source"]
+    per_class = int(source.get("val_per_class", 2))
+    items = bip_rows(resolve_repo_path(source["root"]))
+    rng = random.Random(int(config.get("seed", 42)))
+    rows: list[dict] = []
+    by_label: dict[str, list[dict]] = defaultdict(list)
+    for item in items:
+        if item["graft"] not in classes:
+            raise SystemExit(f"BIP_US label {item['graft']!r} is not in config.classes")
+        path = Path(item["image_path"])
+        digest, width, height = inspect_image(path)
+        row = {
+            "image_path": _relative(path),
+            "label": item["graft"],
+            "source_label": item["depth"],
+            "split": item["split"],
+            "width": str(width),
+            "height": str(height),
+            "content_md5": digest,
+            "source": config["name"],
+        }
+        rows.append(row)
+        if row["split"] == "train":
+            by_label[row["label"]].append(row)
+    for label in classes:
+        train_rows = sorted(by_label[label], key=lambda row: row["image_path"])
+        rng.shuffle(train_rows)
+        for row in train_rows[:per_class]:
+            row["split"] = "val"
+    return rows, []
 
 
 def collect_folder(config: dict, classes: list[str]) -> tuple[list[dict], list[dict]]:

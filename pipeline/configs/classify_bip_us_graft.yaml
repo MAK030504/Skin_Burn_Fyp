@@ -1,0 +1,33 @@
+# BIP_US graft vs non-graft for the fine-tuning trainer (extra experiment 3).
+# Official split kept: photos 1-20 train, 21-94 test (74 images, scored once).
+# val_per_class training images per class (seed 42) are held out for checkpoint
+# selection, so 16 images train and 4 validate. Labels as in Yadav et al. (2019):
+# superficial dermal = non_graft; deep dermal and full thickness = graft.
+
+name: bip_us_graft
+task: graft_vs_non_graft
+label_note: >
+  BIP_US clinical depth labels from the database README.pdf, collapsed to graft vs
+  non-graft. 16 training and 4 validation images; 74 test images. Not a clinical validation.
+
+classes: [non_graft, graft]
+seed: 42
+
+source:
+  kind: bip_us
+  root: datasets/bip_us/extracted/Burns_BIP_US_database
+  val_per_class: 2
+
+image:
+  size: 224
+  min_short_side: 0
+
+train:
+  backbone: resnet18
+  pretrained: true
+  epochs: 40
+  patience: 10
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.0001
+  num_workers: 0
